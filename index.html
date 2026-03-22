@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventConnect – Kenya Event Booking Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --b900:#0f172a;--b800:#1e3a5f;--b700:#1e40af;--b600:#1d4ed8;--b500:#3b82f6;--b400:#60a5fa;--b200:#bfdbfe;--b100:#dbeafe;--b50:#eff6ff;
+  --gold:#c9a84c;--gold2:#fef3c7;--gold3:#92400e;
+  --cream:#f8fafc;--w50:#f1f5f9;--w100:#e2e8f0;--w200:#cbd5e1;--w400:#94a3b8;--w600:#475569;
+  --white:#fff;--red:#dc2626;--red1:#fee2e2;--green:#16a34a;--green1:#dcfce7;
+  --text:#0f172a;--sh:0 2px 8px rgba(15,23,42,.08);--shm:0 8px 28px rgba(15,23,42,.13);--shl:0 20px 56px rgba(15,23,42,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:14px}
+
+/* ── AUTH ── */
+.auth-screen{display:flex;flex-direction:column;min-height:100vh;background:url('https://images.unsplash.com/photo-1611348524140-53c9a25263d6?w=1800&auto=format&fit=crop') center/cover no-repeat;position:relative;overflow:hidden}
+.auth-screen::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,15,30,.85) 0%,rgba(10,15,30,.6) 40%,rgba(10,15,30,.75) 100%);pointer-events:none;z-index:0}
+/* Auth top bar */
+.auth-topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:22px 48px}
+.auth-topbar-brand{display:flex;align-items:center;gap:12px}
+.auth-topbar-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--b600),var(--b500));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(29,78,216,.45)}
+.auth-topbar-name{font-family:'Playfair Display',serif;font-size:24px;color:#fff;font-weight:700}
+.auth-topbar-name span{color:var(--gold)}
+.auth-topbar-btns{display:flex;align-items:center;gap:12px}
+.auth-btn-signin{padding:10px 26px;border:2px solid rgba(255,255,255,.6);border-radius:8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;background:transparent;transition:.2s;letter-spacing:.02em}
+.auth-btn-signin:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.auth-btn-register{padding:10px 26px;border:2px solid var(--b500);border-radius:8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:var(--b600);transition:.2s;letter-spacing:.02em;box-shadow:0 4px 14px rgba(29,78,216,.4)}
+.auth-btn-register:hover{background:var(--b700);border-color:var(--b700)}
+.auth-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 64px 80px;position:relative;z-index:1;max-width:680px}
+.auth-brand{display:flex;align-items:center;gap:14px;margin-bottom:48px}
+.auth-brand-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--b600),var(--b800));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 16px rgba(29,78,216,.4)}
+.auth-brand-name{font-family:'Playfair Display',serif;font-size:30px;color:#fff;font-weight:700}
+.auth-brand-name span{color:var(--gold)}
+.auth-left h1{font-family:'Playfair Display',serif;font-size:50px;color:#fff;line-height:1.15;margin-bottom:18px;font-weight:900}
+.auth-left h1 span{color:var(--gold)}
+.auth-left p{color:var(--b200);font-size:15px;line-height:1.8;max-width:420px}
+.auth-pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:32px}
+.auth-pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--b200);padding:6px 14px;border-radius:30px;font-size:11px;font-weight:500}
+.auth-card-modal{position:fixed;inset:0;background:rgba(10,15,30,.75);backdrop-filter:blur(6px);z-index:9998;display:none;align-items:center;justify-content:center;padding:20px}
+.auth-card-modal.open{display:flex}
+.auth-card{background:#fff;border-radius:20px;padding:42px 40px;width:100%;max-width:460px;box-shadow:0 32px 80px rgba(0,0,0,.5);position:relative;max-height:90vh;overflow-y:auto}
+.auth-card h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--b800);margin-bottom:4px;font-weight:700}
+.auth-card .sub{color:var(--w600);font-size:12px;margin-bottom:28px}
+.role-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--w400);margin-bottom:8px;font-weight:600}
+.auth-role-select{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:22px}
+.role-btn{padding:10px 8px;border:2px solid var(--w200);border-radius:10px;background:var(--w50);cursor:pointer;text-align:center;transition:.2s;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--w600)}
+.role-btn.active{border-color:var(--b600);background:var(--b100);color:var(--b700)}
+.role-btn .ri{display:block;font-size:20px;margin-bottom:3px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:11px;font-weight:700;color:var(--b800);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;border:2px solid var(--w200);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--w50);transition:.2s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--b500);background:#fff;box-shadow:0 0 0 4px rgba(59,130,246,.1)}
+.form-group textarea{resize:vertical;min-height:72px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.btn{padding:12px 18px;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn-block{width:100%}
+.btn-primary{background:linear-gradient(135deg,var(--b600),var(--b800));color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(29,78,216,.4)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#96720e);color:#fff}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,.4)}
+.btn-outline{background:transparent;border:2px solid var(--b500);color:var(--b600)}
+.btn-outline:hover{background:var(--b600);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:7px}
+.btn-ghost{background:transparent;color:var(--w600);border:1px solid var(--w200)}
+.btn-ghost:hover{background:var(--w100)}
+.btn-green{background:var(--green);color:#fff}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--w600)}
+.auth-switch a{color:var(--b600);font-weight:700;cursor:pointer;text-decoration:none}
+.auth-err{color:var(--red);font-size:12px;min-height:18px;margin-top:4px}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;flex-direction:row}
+
+/* SIDEBAR */
+.sidebar{width:260px;background:var(--b900);min-height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:200;border-right:1px solid rgba(255,255,255,.05)}
+.sb-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-brand-row{display:flex;align-items:center;gap:11px}
+.sb-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--b600),var(--b500));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(29,78,216,.4)}
+.sb-name{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:700;line-height:1}
+.sb-name span{color:var(--gold)}
+.sb-sub{font-size:9px;color:rgba(191,219,254,.4);margin-top:6px;letter-spacing:.8px;text-transform:uppercase}
+.sb-nav{flex:1;padding:16px 10px;overflow-y:auto}
+.nav-group-label{font-size:9px;text-transform:uppercase;letter-spacing:1.8px;color:rgba(191,219,254,.3);padding:0 10px;margin:14px 0 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:13px;font-weight:500;cursor:pointer;transition:.18s;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:rgba(59,130,246,.14);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,var(--b600),var(--b700));color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(29,78,216,.3)}
+.nav-item .ni{font-size:16px;width:20px;text-align:center;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sb-footer{padding:14px 12px;border-top:1px solid rgba(255,255,255,.07)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:10px}
+.user-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.user-av.admin{background:var(--red);color:#fff}
+.user-av.manager{background:var(--gold);color:var(--b900)}
+.user-av.customer{background:var(--b500);color:#fff}
+.user-info strong{display:block;color:#fff;font-size:12px;line-height:1.3}
+.user-info span{color:rgba(255,255,255,.4);font-size:10px}
+.role-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.role-tag.admin{background:rgba(220,38,38,.25);color:#f87171}
+.role-tag.manager{background:rgba(201,168,76,.2);color:var(--gold)}
+.role-tag.customer{background:rgba(59,130,246,.2);color:var(--b400)}
+.btn-logout{width:100%;padding:9px;background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.25);color:#f87171;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-logout:hover{background:rgba(220,38,38,.25)}
+
+/* TOPBAR */
+.main{margin-left:260px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:0 32px;height:64px;background:#fff;border-bottom:1px solid var(--w100);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--b800)}
+.topbar-sub{font-size:12px;color:var(--w400);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.notif-btn{position:relative;width:38px;height:38px;border-radius:50%;background:var(--w50);border:1px solid var(--w200);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--w600)}
+.notif-btn:hover{background:var(--b50);color:var(--b600)}
+.notif-badge{position:absolute;top:-3px;right:-3px;width:17px;height:17px;background:var(--red);border-radius:50%;font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+
+/* PAGE HERO BANNER */
+.page-hero{height:200px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;flex-shrink:0}
+.page-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.92) 0%,rgba(15,23,42,.35) 60%,rgba(15,23,42,.15) 100%)}
+.page-hero-content{position:relative;z-index:1;padding:22px 32px;width:100%}
+.page-hero-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:#fff;margin-bottom:3px}
+.page-hero-sub{font-size:12px;color:rgba(255,255,255,.65)}
+
+.content{padding:26px 32px;flex:1}
+
+/* ── SECTION ── */
+.section{display:none}
+.section.active{display:block}
+
+/* ── CARDS & STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:14px;padding:22px;border:1px solid var(--w100);box-shadow:var(--sh);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.blue::before{background:var(--b500)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.red::before{background:var(--red)}
+.stat-icon{font-size:1.8rem;margin-bottom:10px}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:var(--b800)}
+.stat-label{font-size:11px;color:var(--w400);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;font-weight:600}
+.stat-delta{font-size:11px;color:var(--green);margin-top:6px}
+
+/* ── SECTION HEADER ── */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.sec-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--b800)}
+.sec-sub{font-size:12px;color:var(--w400);margin-top:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filter-pill{padding:7px 16px;border-radius:20px;border:1px solid var(--w200);background:#fff;font-size:12px;font-weight:600;color:var(--w600);cursor:pointer;transition:.2s}
+.filter-pill:hover,.filter-pill.active{background:var(--b600);color:#fff;border-color:var(--b600)}
+.search-box{padding:8px 14px;border:1px solid var(--w200);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;width:220px;background:#fff}
+.search-box:focus{border-color:var(--b400)}
+
+/* ── EVENT CARDS ── */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px}
+.event-card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--w100);box-shadow:var(--sh);transition:.25s}
+.event-card:hover{box-shadow:var(--shm);transform:translateY(-3px)}
+.event-img{height:190px;background-size:cover;background-position:center;position:relative}
+.event-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.9) 0%,transparent 55%)}
+.event-tag{position:absolute;top:12px;left:12px;background:var(--b600);color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.event-seats{position:absolute;top:12px;right:12px;background:rgba(15,23,42,.7);color:#fff;font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px}
+.event-body{padding:18px}
+.event-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--b800);margin-bottom:8px;line-height:1.3}
+.event-meta{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.event-meta span{font-size:11px;color:var(--w600);display:flex;align-items:center;gap:5px}
+.event-stars{color:#f59e0b;font-size:12px;margin-bottom:10px}
+.event-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--w100)}
+.event-price{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--b700)}
+.event-price small{font-size:11px;color:var(--w400);font-family:'DM Sans',sans-serif;font-weight:400}
+
+/* ── MANAGER CARDS ── */
+.manager-card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--w100);box-shadow:var(--sh);transition:.25s}
+.manager-card:hover{box-shadow:var(--shm);transform:translateY(-3px)}
+.manager-cover{height:120px;background-size:cover;background-position:center;position:relative}
+.manager-cover-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.85),transparent 50%)}
+.manager-avail{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.manager-avail.yes{background:var(--green1);color:var(--green)}
+.manager-avail.no{background:var(--red1);color:var(--red)}
+.manager-body{padding:18px}
+.manager-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--b600),var(--b800));display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px;border:3px solid #fff;margin-top:-36px;box-shadow:var(--sh)}
+.manager-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--b800)}
+.manager-title{font-size:11px;color:var(--w400);margin-bottom:8px}
+.manager-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.manager-tag{background:var(--b50);color:var(--b700);font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px}
+.manager-bio{font-size:12px;color:var(--w600);line-height:1.6;margin-bottom:14px}
+.manager-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.m-stat{text-align:center;padding:8px;background:var(--w50);border-radius:8px}
+.m-stat-num{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--b700)}
+.m-stat-label{font-size:9px;color:var(--w400);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.manager-fee{font-size:12px;color:var(--w600);margin-bottom:14px}
+.manager-fee strong{color:var(--b700);font-size:15px}
+.manager-actions{display:flex;flex-direction:column;gap:8px}
+.manager-actions .btn-row{display:flex;gap:8px}
+
+/* ── TABLE ── */
+.table-wrap{background:#fff;border-radius:14px;border:1px solid var(--w100);box-shadow:var(--sh);overflow:hidden}
+.table-header{padding:18px 22px;border-bottom:1px solid var(--w100);display:flex;align-items:center;justify-content:space-between}
+.table-title{font-weight:700;color:var(--b800);font-size:14px}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--w400);font-weight:700;padding:11px 16px;text-align:left;border-bottom:1px solid var(--w100);background:var(--w50)}
+tbody td{font-size:13px;padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.04);color:var(--w600)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--b50)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-green{background:var(--green1);color:var(--green)}
+.badge-blue{background:var(--b100);color:var(--b700)}
+.badge-red{background:var(--red1);color:var(--red)}
+.badge-gold{background:var(--gold2);color:var(--gold3)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shl)}
+.modal-lg{max-width:760px}
+.modal-head{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.modal-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b800)}
+.modal-sub{font-size:12px;color:var(--w400);margin-top:3px}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--w400);line-height:1;padding:4px;border-radius:6px}
+.modal-close:hover{color:var(--text);background:var(--w100)}
+.modal-body{padding:22px 28px}
+.modal-foot{padding:0 28px 24px;display:flex;gap:10px;justify-content:flex-end}
+
+/* ── BOOKING MODAL SPECIFICS ── */
+.ticket-types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ticket-type{border:2px solid var(--w200);border-radius:10px;padding:12px;cursor:pointer;text-align:center;transition:.2s}
+.ticket-type.selected{border-color:var(--b600);background:var(--b50)}
+.ticket-type-name{font-weight:700;font-size:13px;color:var(--b800)}
+.ticket-type-mult{font-size:10px;color:var(--w400);margin-top:2px}
+.ticket-type-price{font-size:14px;font-weight:700;color:var(--b600);margin-top:6px}
+.qty-control{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.qty-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--w200);background:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:.2s}
+.qty-btn:hover{background:var(--b50);border-color:var(--b400)}
+.qty-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b800);min-width:30px;text-align:center}
+.order-summary{background:var(--w50);border-radius:12px;padding:16px;margin-bottom:16px}
+.order-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--w600)}
+.order-row.total{font-weight:700;color:var(--b800);font-size:15px;padding-top:10px;border-top:1px solid var(--w200);margin-top:4px}
+.order-row.discount{color:var(--green)}
+.promo-row{display:flex;gap:8px;margin-bottom:8px}
+.promo-input{flex:1;padding:9px 13px;border:1px solid var(--w200);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+.promo-input:focus{border-color:var(--b400)}
+
+/* ── PORTFOLIO ── */
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.portfolio-item{border-radius:10px;overflow:hidden;border:1px solid var(--w100);background:#fff}
+.portfolio-img{height:140px;background-size:cover;background-position:center}
+.portfolio-info{padding:10px 12px}
+.portfolio-name{font-size:13px;font-weight:700;color:var(--b800);margin-bottom:3px}
+.portfolio-year{font-size:11px;color:var(--gold)}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:80px 40px;color:var(--w400)}
+.empty-icon{font-size:4rem;margin-bottom:16px;opacity:.5}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--w600);margin-bottom:8px}
+.empty-sub{font-size:13px;line-height:1.6}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast-item{padding:13px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shm);pointer-events:all;animation:slideIn .3s ease;max-width:320px}
+.toast-item.success{background:var(--green);color:#fff}
+.toast-item.error{background:var(--red);color:#fff}
+.toast-item.info{background:var(--b600);color:#fff}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── MANAGER PROFILE SETUP ── */
+.setup-card{background:#fff;border-radius:16px;padding:28px;border:1px solid var(--w100);box-shadow:var(--sh);max-width:600px;margin:0 auto}
+.setup-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--b800);margin-bottom:6px}
+.setup-sub{font-size:13px;color:var(--w400);margin-bottom:24px}
+.tags-input{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:2px solid var(--w200);border-radius:10px;min-height:48px;cursor:text}
+.tags-input:focus-within{border-color:var(--b500)}
+.tag-chip{background:var(--b100);color:var(--b700);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.tag-chip button{background:none;border:none;cursor:pointer;color:var(--b400);font-size:14px;line-height:1;padding:0}
+.tags-input input{border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;min-width:120px;background:transparent;flex:1}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .topnav-links{display:none}
+  .mobile-menu-btn{display:block}
+  .auth-topbar{padding:16px 22px}
+  .auth-left{padding:24px}
+  .content{padding:20px 18px}
+}
+@media(max-width:768px){
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .ticket-types{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .page-hero{height:160px}
+  .page-hero-title{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div id="authScreen" class="auth-screen">
+  <!-- TOP BAR -->
+  <div class="auth-topbar">
+    <div class="auth-topbar-brand">
+      <div class="auth-topbar-logo" style="background:none;padding:0"><svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+  <!-- Location pin body -->
+  <path d="M22 2C15.37 2 10 7.37 10 14c0 9.5 12 26 12 26s12-16.5 12-26C34 7.37 28.63 2 22 2z" fill="#1d4ed8"/>
+  <!-- Gold E circle -->
+  <circle cx="22" cy="14" r="8" fill="#c9a84c"/>
+  <!-- Star -->
+  <polygon points="22,9 23.5,12.5 27,12.5 24.5,15 25.5,18.5 22,16.5 18.5,18.5 19.5,15 17,12.5 20.5,12.5" fill="white"/>
+</svg></div>
+      <div>
+        <div class="auth-topbar-name">Event<span>Connect</span></div>
+        <div style="font-size:9px;color:rgba(191,219,254,.55);letter-spacing:.5px;margin-top:1px">Connecting Clients with Trusted Event Professionals</div>
+      </div>
+    </div>
+    <div class="auth-topbar-btns">
+      <button class="auth-btn-signin" onclick="openAuthModal('login')">Sign In</button>
+      <button class="auth-btn-register" onclick="openAuthModal('register')">Register</button>
+    </div>
+  </div>
+
+  <!-- HERO CONTENT -->
+  <div class="auth-left">
+    <h1>Kenya's Premier<br><span>Event Booking</span><br>Platform</h1>
+    <p>Discover extraordinary Kenyan events, book tickets seamlessly and connect with elite professional event managers — all in one place.</p>
+    <div class="auth-pills" style="margin-top:32px">
+      <span class="auth-pill">🎵 Music Festivals</span>
+      <span class="auth-pill">💍 Weddings</span>
+      <span class="auth-pill">🏆 Sports Events</span>
+      <span class="auth-pill">🍽️ Galas & Dinners</span>
+      <span class="auth-pill">🎨 Arts & Culture</span>
+      <span class="auth-pill">🌿 Wellness Retreats</span>
+    </div>
+    <div style="margin-top:44px;display:flex;gap:14px">
+      <button class="auth-btn-register" style="font-size:15px;padding:14px 36px" onclick="openAuthModal('register')">Get Started Free</button>
+      <button class="auth-btn-signin" style="font-size:15px;padding:14px 36px" onclick="openAuthModal('login')">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="auth-card-modal" id="loginModal" onclick="if(event.target===this)closeAuthModal('loginModal')">
+  <div class="auth-card">
+    <button onclick="closeAuthModal('loginModal')" style="position:absolute;top:16px;right:18px;background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;line-height:1">×</button>
+    <h2>Welcome Back</h2>
+    <p class="sub">Sign in to your EventConnect account</p>
+    <div class="role-label">I am a:</div>
+    <div class="auth-role-select" style="grid-template-columns:1fr 1fr">
+      <button class="role-btn active" onclick="setRole('customer',this)"><span class="ri">👤</span>Customer</button>
+      <button class="role-btn" onclick="setRole('manager',this)"><span class="ri">🎯</span>Manager</button>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="brian@example.com" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="auth-err" id="loginErr"></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()" style="margin-top:8px">Sign In</button>
+    <div class="auth-switch">Don't have an account? <a onclick="closeAuthModal('loginModal');openAuthModal('register')">Register here</a></div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="auth-card-modal" id="registerModal" onclick="if(event.target===this)closeAuthModal('registerModal')">
+  <div class="auth-card">
+    <button onclick="closeAuthModal('registerModal')" style="position:absolute;top:16px;right:18px;background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;line-height:1">×</button>
+    <h2>Create Account</h2>
+    <p class="sub">Join Kenya's leading event platform</p>
+    <div class="role-label">Register as:</div>
+    <div class="auth-role-select" style="grid-template-columns:1fr 1fr">
+      <button class="role-btn active" onclick="setRole('customer',this)"><span class="ri">👤</span>Customer</button>
+      <button class="role-btn" onclick="setRole('manager',this)"><span class="ri">🎯</span>Manager</button>
+    </div>
+    <div id="adminCodeWrap" style="display:none;margin-bottom:14px">
+      <div class="form-group" style="margin-bottom:0"><label>Admin Access Code</label>
+        <input type="password" id="adminCode" placeholder="Enter admin access code">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="regFirst" placeholder="Jane"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="regLast" placeholder="Wanjiku"></div>
+    </div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="jane@example.com"></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="+254 712 345 678"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')doRegister()"></div>
+    <div class="auth-err" id="regErr"></div>
+    <button class="btn btn-primary btn-block" onclick="doRegister()" style="margin-top:8px">Create Account</button>
+    <div class="auth-switch">Already have an account? <a onclick="closeAuthModal('registerModal');openAuthModal('login')">Sign in</a></div>
+    <div style="text-align:center;margin-top:10px"><a onclick="toggleAdminCode()" style="font-size:11px;color:var(--w400);cursor:pointer">Admin? Click here</a></div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app" style="display:none;flex-direction:row">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-row">
+        <div class="sb-icon" style="background:none;padding:0;width:44px;height:44px"><svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+  <!-- Location pin body -->
+  <path d="M22 2C15.37 2 10 7.37 10 14c0 9.5 12 26 12 26s12-16.5 12-26C34 7.37 28.63 2 22 2z" fill="#1d4ed8"/>
+  <!-- Gold E circle -->
+  <circle cx="22" cy="14" r="8" fill="#c9a84c"/>
+  <!-- Star -->
+  <polygon points="22,9 23.5,12.5 27,12.5 24.5,15 25.5,18.5 22,16.5 18.5,18.5 19.5,15 17,12.5 20.5,12.5" fill="white"/>
+</svg></div>
+        <div>
+          <div class="sb-name">Event<span>Connect</span></div>
+          <div class="sb-sub">Kenya Event Platform</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav" id="sbNav"></div>
+    <div class="sb-footer">
+      <div class="user-card">
+        <div class="user-av" id="sbAvatar">U</div>
+        <div class="user-info">
+          <strong id="sbName">User</strong>
+          <div class="role-tag" id="sbRoleTag">Customer</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-sub" id="topbarSub">Welcome back</div>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-btn" onclick="openModal('notifModal')" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </div>
+      </div>
+    </div>
+    <!-- Page hero banner -->
+    <div class="page-hero" id="pageHero" style="display:none">
+      <div class="page-hero-overlay"></div>
+      <div class="page-hero-content">
+        <div class="page-hero-title" id="heroTitle"></div>
+        <div class="page-hero-sub" id="heroSub"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="section" id="sec-dashboard">
+        <div class="stats-grid" id="dashStats"></div>
+        <div id="dashContent"></div>
+      </div>
+
+      <!-- EVENTS (Customer/Admin Browse) -->
+      <div class="section" id="sec-events">
+        <div class="sec-header">
+          <div><div class="sec-title">Discover Events</div><div class="sec-sub">Browse upcoming Kenyan events</div></div>
+          <button class="btn btn-primary btn-sm" id="addEventBtn" style="display:none" onclick="openModal('eventFormModal')">Add Event</button>
+        </div>
+        <div class="filters">
+          <button class="filter-pill active" onclick="filterEvents('all',this)">All</button>
+          <button class="filter-pill" onclick="filterEvents('music',this)">Music</button>
+          <button class="filter-pill" onclick="filterEvents('arts',this)">Arts</button>
+          <button class="filter-pill" onclick="filterEvents('food',this)">Food & Wine</button>
+          <button class="filter-pill" onclick="filterEvents('sports',this)">Sports</button>
+          <button class="filter-pill" onclick="filterEvents('wellness',this)">Wellness</button>
+          <button class="filter-pill" onclick="filterEvents('corporate',this)">Corporate</button>
+          <input class="search-box" placeholder="🔍 Search events..." oninput="searchEvents(this.value)">
+        </div>
+        <div class="grid-3" id="eventsGrid"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No events yet</div><div class="empty-sub">Events will appear here once added by admins or managers.</div></div></div>
+      </div>
+
+      <!-- MANAGERS -->
+      <div class="section" id="sec-managers">
+        <div class="sec-header">
+          <div><div class="sec-title">Event Managers</div><div class="sec-sub">Connect with Kenya's top professionals</div></div>
+        </div>
+        <div class="filters">
+          <button class="filter-pill active" onclick="filterManagers('all',this)">All</button>
+          <button class="filter-pill" onclick="filterManagers('wedding',this)">Weddings</button>
+          <button class="filter-pill" onclick="filterManagers('corporate',this)">Corporate</button>
+          <button class="filter-pill" onclick="filterManagers('concert',this)">Concerts</button>
+          <button class="filter-pill" onclick="filterManagers('sports',this)">Sports</button>
+          <button class="filter-pill" onclick="filterManagers('private',this)">Private</button>
+          <input class="search-box" placeholder="🔍 Search managers..." oninput="searchManagers(this.value)">
+        </div>
+        <div class="grid-2" id="managersGrid"><div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-title">No managers yet</div><div class="empty-sub">Managers will appear here once they complete their profile.</div></div></div>
+      </div>
+
+      <!-- MY BOOKINGS -->
+      <div class="section" id="sec-bookings">
+        <div class="sec-header">
+          <div><div class="sec-title">My Bookings</div><div class="sec-sub">Your event tickets and manager requests</div></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span class="table-title">Booking History</span></div>
+          <table><thead><tr><th>Reference</th><th>Event / Manager</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody id="bookingsTbody"><tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No bookings yet.</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- MY PROFILE (Manager) -->
+      <div class="section" id="sec-profile">
+        <div class="sec-header">
+          <div><div class="sec-title">My Profile</div><div class="sec-sub">Manage your professional profile and portfolio</div></div>
+          <button class="btn btn-primary btn-sm" onclick="saveManagerProfile()">Save Changes</button>
+        </div>
+        <div id="profileContent"></div>
+      </div>
+
+      <!-- MY PORTFOLIO (Manager) -->
+      <div class="section" id="sec-portfolio">
+        <div class="sec-header">
+          <div><div class="sec-title">My Portfolio</div><div class="sec-sub">Showcase your past events</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('addPortfolioModal')">Add Work</button>
+        </div>
+        <div class="portfolio-grid" id="myPortfolioGrid"><div class="empty-state"><div class="empty-icon">🖼️</div><div class="empty-title">No portfolio items yet</div><div class="empty-sub">Add photos of your past events to attract clients.</div></div></div>
+      </div>
+
+      <!-- MANAGER BOOKINGS (incoming requests) -->
+      <div class="section" id="sec-requests">
+        <div class="sec-header">
+          <div><div class="sec-title">Booking Requests</div><div class="sec-sub">Manage incoming client requests</div></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span class="table-title">Incoming Requests</span></div>
+          <table><thead><tr><th>Reference</th><th>Client</th><th>Event Type</th><th>Date</th><th>Budget</th><th>Status</th><th></th></tr></thead>
+          <tbody id="requestsTbody"><tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No requests yet.</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ADMIN: MANAGE EVENTS -->
+      <div class="section" id="sec-admin-events">
+        <div class="sec-header">
+          <div><div class="sec-title">Manage Events</div><div class="sec-sub">Add, edit or remove events</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('eventFormModal')">Add Event</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span class="table-title">All Events</span></div>
+          <table><thead><tr><th>Name</th><th>Category</th><th>Date</th><th>Location</th><th>Price</th><th>Seats</th><th></th></tr></thead>
+          <tbody id="adminEventsTbody"><tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No events yet.</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ADMIN: MANAGE USERS -->
+      <div class="section" id="sec-admin-users">
+        <div class="sec-header">
+          <div><div class="sec-title">Manage Users</div><div class="sec-sub">All registered users</div></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span class="table-title">User Accounts</span></div>
+          <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+          <tbody id="adminUsersTbody"><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--w400)">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ADMIN: ALL BOOKINGS -->
+      <div class="section" id="sec-admin-bookings">
+        <div class="sec-header">
+          <div><div class="sec-title">All Bookings</div><div class="sec-sub">Platform-wide booking records</div></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span class="table-title">Bookings</span></div>
+          <table><thead><tr><th>Reference</th><th>Customer</th><th>Event / Manager</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="adminBookingsTbody"><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--w400)">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="section" id="sec-contact">
+        <div id="contactContent"></div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="section" id="sec-reviews">
+        <div class="sec-header">
+          <div><div class="sec-title">Reviews</div><div class="sec-sub">What clients are saying</div></div>
+        </div>
+        <div id="reviewsContent"></div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- BOOK EVENT MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title" id="bookModalTitle">Book Ticket</div><div class="modal-sub" id="bookModalSub"></div></div>
+      <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="bookFirst" placeholder="Brian"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="bookLast" placeholder="Rotich"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="bookEmail" placeholder="brian@example.com"></div>
+      <div class="form-group"><label>Ticket Type</label></div>
+      <div class="ticket-types" id="ticketTypes"></div>
+      <div class="form-group"><label>Quantity</label></div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-num" id="qtyNum">1</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+        <span style="font-size:12px;color:var(--w400)">ticket(s)</span>
+      </div>
+      <div class="order-summary" id="orderSummary"></div>
+      <div class="promo-row">
+        <input class="promo-input" id="promoInput" placeholder="Promo code..." onkeydown="if(event.key==='Enter')applyPromo()">
+        <button class="btn btn-sm btn-outline" onclick="applyPromo()">Apply</button>
+      </div>
+      <div style="font-size:11px;color:var(--w400)" id="promoMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('bookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGER REQUEST MODAL -->
+<div class="modal-overlay" id="requestModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title" id="reqModalTitle">Send Request</div><div class="modal-sub" id="reqModalSub"></div></div>
+      <button class="modal-close" onclick="closeModal('requestModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input type="text" id="reqName" placeholder="Brian Rotich"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="reqPhone" placeholder="+254 713 620 797"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reqEmail" placeholder="brian@example.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Event Type</label>
+          <select id="reqEventType">
+            <option>Wedding</option><option>Corporate Event</option><option>Birthday Party</option>
+            <option>Music Concert</option><option>Sports Event</option><option>Private Dinner</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Event Date</label><input type="date" id="reqDate"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Expected Guests</label><input type="number" id="reqGuests" placeholder="100" min="1"></div>
+        <div class="form-group"><label>Budget Range</label>
+          <select id="reqBudget">
+            <option>Under KES 50,000</option><option>KES 50,000 – 150,000</option>
+            <option>KES 150,000 – 300,000</option><option>Over KES 300,000</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Event Description</label><textarea id="reqDesc" placeholder="Describe your event, venue preferences, special requirements..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('requestModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRequest()">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- PORTFOLIO MODAL (view) -->
+<div class="modal-overlay" id="portfolioModal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div><div class="modal-title" id="portModalName">Portfolio</div><div class="modal-sub" id="portModalTitle"></div></div>
+      <button class="modal-close" onclick="closeModal('portfolioModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="portfolio-grid" id="portModalGrid"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('portfolioModal')">Close</button>
+      <button class="btn btn-primary" id="portSendReqBtn">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PORTFOLIO ITEM MODAL (Manager) -->
+<div class="modal-overlay" id="addPortfolioModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title">Add Portfolio Item</div><div class="modal-sub">Showcase a past event</div></div>
+      <button class="modal-close" onclick="closeModal('addPortfolioModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Event Name</label><input type="text" id="portName" placeholder="Nairobi Corporate Gala 2025"></div>
+      <div class="form-group"><label>Photo URL</label><input type="url" id="portImg" placeholder="https://images.unsplash.com/photo-..."></div>
+      <div style="font-size:11px;color:var(--w400);margin-top:-10px;margin-bottom:12px">Tip: Go to unsplash.com, find a photo, copy the URL and paste here.</div>
+      <div class="form-row">
+        <div class="form-group"><label>Year</label><input type="number" id="portYear" placeholder="2025" min="2000" max="2030"></div>
+        <div class="form-group"><label>Category</label>
+          <select id="portCat">
+            <option>Wedding</option><option>Corporate</option><option>Concert</option>
+            <option>Sports</option><option>Private</option><option>Gala</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Description (optional)</label><textarea id="portDesc" placeholder="Brief description of the event..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('addPortfolioModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPortfolioItem()">Add to Portfolio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL (Admin/Manager) -->
+<div class="modal-overlay" id="eventFormModal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div><div class="modal-title" id="eventFormTitle">Add New Event</div><div class="modal-sub">Fill in the event details</div></div>
+      <button class="modal-close" onclick="closeModal('eventFormModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Event Name</label><input type="text" id="evName" placeholder="Koroga Music Festival 2026"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select id="evCat">
+            <option value="music">Music</option><option value="arts">Arts</option><option value="food">Food & Wine</option>
+            <option value="sports">Sports</option><option value="wellness">Wellness</option><option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Base Price (KES)</label><input type="number" id="evPrice" placeholder="1500" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="evDate"></div>
+        <div class="form-group"><label>Time</label><input type="time" id="evTime"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Venue</label><input type="text" id="evVenue" placeholder="Kasarani Stadium"></div>
+        <div class="form-group"><label>Location / City</label><input type="text" id="evLocation" placeholder="Nairobi"></div>
+      </div>
+      <div class="form-group"><label>Available Seats</label><input type="number" id="evSeats" placeholder="100" min="1"></div>
+      <div class="form-group"><label>Event Cover Photo URL</label><input type="url" id="evImg" placeholder="https://images.unsplash.com/photo-..."></div>
+      <div style="font-size:11px;color:var(--w400);margin-top:-10px;margin-bottom:12px">Go to unsplash.com, search for a relevant photo, copy the URL and paste here.</div>
+      <div class="form-group"><label>Description</label><textarea id="evDesc" placeholder="Describe the event, what to expect, special guests..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('eventFormModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="text-align:center">
+    <div class="modal-body" style="padding:40px 28px">
+      <div style="font-size:4rem;margin-bottom:16px">🎉</div>
+      <div class="modal-title" style="margin-bottom:8px" id="successTitle">Booking Confirmed!</div>
+      <div id="successBody" style="color:var(--w600);font-size:14px;line-height:1.6;margin-bottom:20px"></div>
+      <div style="background:var(--b50);border-radius:12px;padding:16px;margin-bottom:20px">
+        <div style="font-size:11px;color:var(--w400);margin-bottom:4px">BOOKING REFERENCE</div>
+        <div id="successRef" style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b700)"></div>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:center">
+      <button class="btn btn-primary" onclick="closeModal('successModal');showSection('bookings')">View My Bookings</button>
+      <button class="btn btn-ghost" onclick="closeModal('successModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title">Notifications</div></div>
+      <button class="modal-close" onclick="closeModal('notifModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="notifList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="clearNotifs()">Clear All</button>
+      <button class="btn btn-ghost" onclick="closeModal('notifModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// SUPABASE SETUP
+// ══════════════════════════════════════
+const SUPABASE_URL = 'https://qjujjnaxyuqmtdhghzof.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFqdWpqbmF4eXVxbXRkaGdoem9mIiwicm9sZSI6ImFub24iLCJpYXQiOj';
+const sbReady = SUPABASE_URL !== 'https://qjujjnaxyuqmtdhghzof.supabase.co' && SUPABASE_ANON_KEY !== 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFqdWpqbmF4eXVxbXRkaGdoem9mIiwicm9sZSI6ImFub24iLCJpYXQiOj';
+let sb = null;
+if(sbReady) sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function sanitize(str){ if(typeof str!=='string') return str; return str.replace(/[<>]/g,'').trim(); }
+
+async function dbInsert(table, row){ if(!sb) return null; const {data,error}=await sb.from(table).insert([row]).select(); if(error){console.warn(error);return null;} return data; }
+async function dbSelect(table, filter={}){ if(!sb) return []; let q=sb.from(table).select('*'); Object.entries(filter).forEach(([k,v])=>q=q.eq(k,v)); const {data,error}=await q; if(error){console.warn(error);return[];} return data||[]; }
+async function dbUpdate(table, match, changes){ if(!sb) return null; const {error}=await sb.from(table).update(changes).match(match); if(error) console.warn(error); }
+async function dbDelete(table, match){ if(!sb) return null; const {error}=await sb.from(table).delete().match(match); if(error) console.warn(error); }
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+const ADMIN_SECRET = 'EVENTCONNECT@ADMIN2026';
+let loginAttempts = {};
+let currentUser = null;
+let currentRole = 'customer';
+let allEvents = [], allManagers = [], myBookings = [], notifications = [];
+let currentEvent = null, currentManager = null;
+let bookingQty = 1, selectedTicketType = 'general', appliedPromo = null;
+let activeEventFilter = 'all', activeManagerFilter = 'all';
+let eventSearch = '', managerSearch = '';
+let managerProfile = null;
+
+const PROMO_CODES = {
+  'WELCOME10': {discount:0.10, label:'10% Welcome Discount'},
+  'CONNECT20': {discount:0.20, label:'20% Connect Discount'},
+  'KENYA15':   {discount:0.15, label:'15% Kenya Discount'},
+  'VIP25':     {discount:0.25, label:'25% VIP Discount'},
+};
+
+const TICKET_MULTIPLIERS = {
+  general: {label:'General', mult:1.0},
+  vip:     {label:'VIP',     mult:1.8},
+  premium: {label:'Premium', mult:2.5},
+};
+
+const CAT_LABELS = {
+  music:'Music', arts:'Arts', food:'Food & Wine',
+  sports:'Sports', wellness:'Wellness', corporate:'Corporate'
+};
+
+const CAT_ICONS = {
+  music:'<i data-lucide="music" style="width:13px;height:13px;vertical-align:middle"></i>',
+  arts:'<i data-lucide="palette" style="width:13px;height:13px;vertical-align:middle"></i>',
+  food:'<i data-lucide="utensils" style="width:13px;height:13px;vertical-align:middle"></i>',
+  sports:'<i data-lucide="trophy" style="width:13px;height:13px;vertical-align:middle"></i>',
+  wellness:'<i data-lucide="leaf" style="width:13px;height:13px;vertical-align:middle"></i>',
+  corporate:'<i data-lucide="briefcase" style="width:13px;height:13px;vertical-align:middle"></i>'
+};
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function toggleAdminCode(){
+  currentRole='admin';
+  const wrap=document.getElementById('adminCodeWrap');
+  if(wrap) wrap.style.display=wrap.style.display==='none'?'block':'none';
+}
+
+function setRole(role, btn){
+  currentRole = role;
+  // Only deactivate siblings in the same container
+  if(btn) {
+    btn.closest('.auth-role-select').querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+
+function toggleAuth(mode){ openAuthModal(mode); }
+function openAuthModal(mode){
+  closeAuthModal('loginModal'); closeAuthModal('registerModal');
+  document.getElementById(mode==='login'?'loginModal':'registerModal').classList.add('open');
+}
+function closeAuthModal(id){ document.getElementById(id).classList.remove('open'); }
+
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  document.getElementById('loginErr').textContent='';
+  if(!email||!pass){document.getElementById('loginErr').textContent='Please fill all fields.';return;}
+  // Rate limiting — max 5 attempts per email
+  const now = Date.now();
+  try {
+    if(!loginAttempts[email]) loginAttempts[email]={count:0,firstAttempt:now};
+    if(now - loginAttempts[email].firstAttempt > 900000) loginAttempts[email]={count:0,firstAttempt:now};
+    if(loginAttempts[email].count >= 5){
+      const wait = Math.ceil((900000-(now-loginAttempts[email].firstAttempt))/60000);
+      document.getElementById('loginErr').textContent='Too many attempts. Try again in '+wait+' minute(s).';return;
+    }
+  } catch(e){ loginAttempts[email]={count:0,firstAttempt:now}; }
+  if(!sbReady){mockLogin(email);return;}
+  const {data,error} = await sb.auth.signInWithPassword({email,password:pass});
+  if(error){loginAttempts[email].count++;document.getElementById('loginErr').textContent='Invalid email or password.';return;}
+  await afterLogin(data.user);
+}
+
+async function doRegister(){
+  const first = document.getElementById('regFirst').value.trim();
+  const last  = document.getElementById('regLast').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  document.getElementById('regErr').textContent='';
+  if(!first||!last||!email||!pass){document.getElementById('regErr').textContent='Please fill all fields.';return;}
+  if(pass.length<6){document.getElementById('regErr').textContent='Password must be at least 6 characters.';return;}
+  // Validate email format
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){document.getElementById('regErr').textContent='Please enter a valid email address.';return;}
+  // Admin secret code check
+  if(currentRole==='admin'){
+    const code = document.getElementById('adminCode')?.value||'';
+    if(code !== ADMIN_SECRET){document.getElementById('regErr').textContent='Invalid admin access code.';return;}
+  }
+  if(!sbReady){mockLogin(email,first+' '+last);return;}
+  const {data,error} = await sb.auth.signUp({email,password:pass,options:{data:{name:first+' '+last,role:currentRole,phone}}});
+  if(error){document.getElementById('regErr').textContent=error.message;return;}
+  if(data.user){
+    await dbInsert('profiles',{id:data.user.id,name:first+' '+last,email,phone,role:currentRole});
+    await afterLogin(data.user);
+  } else {
+    showToast('Check your email to confirm your account.','info');
+  }
+}
+
+function mockLogin(email, name){
+  currentUser = {id:'mock-'+Date.now(), email, user_metadata:{name:name||email.split('@')[0], role:currentRole}};
+  enterApp();
+}
+
+async function afterLogin(user){
+  currentUser = user;
+  if(currentUser?.email) loginAttempts[currentUser.email]={count:0,firstAttempt:Date.now()}; // reset on success
+  // fetch role from profiles table
+  const profiles = await dbSelect('profiles',{id:user.id});
+  if(profiles.length){
+    currentRole = profiles[0].role || user.user_metadata?.role || 'customer';
+    currentUser._profile = profiles[0];
+  } else {
+    currentRole = user.user_metadata?.role || 'customer';
+  }
+  enterApp();
+}
+
+async function doLogout(){
+  if(sb) await sb.auth.signOut();
+  currentUser=null; allEvents=[]; allManagers=[]; myBookings=[];
+  document.getElementById('app').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('navGuest').style.display='flex';
+  document.getElementById('navUser').style.display='none';
+  showToast('Signed out successfully.','info');
+}
+
+function enterApp(){
+  document.getElementById('authScreen').style.display='none';
+  closeAuthModal('loginModal'); closeAuthModal('registerModal');
+  document.getElementById('app').style.display='flex';
+  buildSidebar();
+  updateUserCard();
+  loadData();
+  showSection('dashboard');
+  if(window.lucide) lucide.createIcons();
+}
+
+// ══════════════════════════════════════
+// SIDEBAR NAV (role-based)
+// ══════════════════════════════════════
+const NAV = {
+  customer:[
+    {sec:'dashboard', icon:'layout-dashboard', label:'Dashboard'},
+    {sec:'events',    icon:'ticket',           label:'Discover Events'},
+    {sec:'managers',  icon:'users',            label:'Find a Manager'},
+    {sec:'bookings',  icon:'clipboard-list',   label:'My Bookings'},
+    {sec:'reviews',   icon:'star',             label:'Reviews'},
+    {sec:'contact',   icon:'phone',            label:'Contact Us'},
+  ],
+  manager:[
+    {sec:'dashboard',  icon:'layout-dashboard', label:'Dashboard'},
+    {sec:'profile',    icon:'user-circle',      label:'My Profile'},
+    {sec:'portfolio',  icon:'images',           label:'My Portfolio'},
+    {sec:'requests',   icon:'mail',             label:'Booking Requests'},
+    {sec:'events',     icon:'ticket',           label:'Browse Events'},
+    {sec:'contact',    icon:'phone',            label:'Contact Us'},
+  ],
+  admin:[
+    {sec:'dashboard',       icon:'layout-dashboard', label:'Dashboard'},
+    {sec:'admin-events',    icon:'calendar',         label:'Manage Events'},
+    {sec:'admin-users',     icon:'users',            label:'Manage Users'},
+    {sec:'admin-bookings',  icon:'clipboard-list',   label:'All Bookings'},
+    {sec:'events',          icon:'search',           label:'Browse Events'},
+    {sec:'managers',        icon:'user-check',       label:'Browse Managers'},
+    {sec:'reviews',         icon:'star',             label:'Reviews'},
+    {sec:'contact',         icon:'phone',            label:'Contact Us'},
+  ]
+};
+
+function buildSidebar(){
+  const nav = NAV[currentRole]||NAV.customer;
+  document.getElementById('sbNav').innerHTML = nav.map(n=>`
+    <div class="nav-item" id="nav-${n.sec}" onclick="showSection('${n.sec}')">
+      <span class="ni"><i data-lucide="${n.icon}" style="width:16px;height:16px"></i></span>${n.label}
+    </div>`).join('');
+  if(window.lucide) lucide.createIcons();
+}
+
+function updateUserCard(){
+  const name = currentUser?._profile?.name || currentUser?.user_metadata?.name || currentUser?.email?.split('@')[0]||'User';
+  const av = name.charAt(0).toUpperCase();
+  if(document.getElementById('sbName')) document.getElementById('sbName').textContent=name;
+  if(document.getElementById('sbAvatar')){document.getElementById('sbAvatar').textContent=av;document.getElementById('sbAvatar').className='user-av '+currentRole;}
+  if(document.getElementById('sbRoleTag')){document.getElementById('sbRoleTag').textContent=currentRole.charAt(0).toUpperCase()+currentRole.slice(1);document.getElementById('sbRoleTag').className='role-tag '+currentRole;}
+  if(document.getElementById('topbarTitle')) document.getElementById('topbarTitle').textContent='Dashboard';
+}
+
+// ══════════════════════════════════════
+// SECTION NAVIGATION
+// ══════════════════════════════════════
+const SEC_TITLES={
+  dashboard:'Dashboard',events:'Discover Events',managers:'Find a Manager',
+  bookings:'My Bookings',profile:'My Profile',portfolio:'My Portfolio',
+  requests:'Booking Requests',reviews:'Reviews',
+  'admin-events':'Manage Events','admin-users':'Manage Users','admin-bookings':'All Bookings','contact':'Contact Us'
+};
+const SEC_SUBS={
+  dashboard:'Overview of your activity',events:'Browse upcoming Kenyan events',
+  managers:'Connect with top professionals',bookings:'Your tickets and requests',
+  profile:'Update your professional details',portfolio:'Showcase your past work',
+  requests:'Incoming client requests',reviews:'Client feedback and ratings',
+  'admin-events':'Add, edit or remove events','admin-users':'All registered users',
+  'admin-bookings':'Platform-wide booking records','contact':'Get in touch with us'
+};
+
+const SECTION_HEROES = {"dashboard": ("https://images.unsplash.com/photo-1611348524140-53c9a25263d6?w=1800&auto=format&fit=crop", "Nairobi, Kenya"), "events": ("https://images.unsplash.com/photo-ZhQCZjr9fHo?w=1800&auto=format&fit=crop", "Discover Events"), "managers": ("https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1800&auto=format&fit=crop", "Find a Manager"), "bookings": ("https://images.unsplash.com/photo-1511578314322-379afb476865?w=1800&auto=format&fit=crop", "My Bookings"), "profile": ("https://images.unsplash.com/photo-1519741497674-611481863552?w=1800&auto=format&fit=crop", "My Profile"), "portfolio": ("https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=1800&auto=format&fit=crop", "My Portfolio"), "requests": ("https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1800&auto=format&fit=crop", "Booking Requests"), "reviews": ("https://images.unsplash.com/photo-mrnYibyAkik?w=1800&auto=format&fit=crop", "Reviews"), "admin-events": ("https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1800&auto=format&fit=crop", "Manage Events"), "admin-users": ("https://images.unsplash.com/photo-1519741497674-611481863552?w=1800&auto=format&fit=crop", "Manage Users"), "admin-bookings": ("https://images.unsplash.com/photo-1511578314322-379afb476865?w=1800&auto=format&fit=crop", "All Bookings")};
+function showSection(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById('sec-'+sec);
+  const nav=document.getElementById('nav-'+sec);
+  if(el) el.classList.add('active');
+  if(nav) nav.classList.add('active');
+  // Hero banner
+  const hero=document.getElementById('pageHero');
+  const hdata=SECTION_HEROES[sec];
+  if(hdata){
+    hero.style.display='flex';
+    hero.style.backgroundImage=`url('${hdata[0]}')`;
+    document.getElementById('heroTitle').textContent=SEC_TITLES[sec]||sec;
+    document.getElementById('heroSub').textContent=SEC_SUBS[sec]||hdata[1];
+  } else {
+    hero.style.display='none';
+  }
+  // Section-specific loads
+  if(sec==='dashboard') renderDashboard();
+  if(sec==='events') renderEvents();
+  if(sec==='managers') renderManagers();
+  if(sec==='bookings') loadMyBookings();
+  if(sec==='profile') renderManagerProfile();
+  if(sec==='portfolio') loadMyPortfolio();
+  if(sec==='requests') loadRequests();
+  if(sec==='admin-events') loadAdminEvents();
+  if(sec==='admin-users') loadAdminUsers();
+  if(sec==='admin-bookings') loadAdminBookings();
+  if(sec==='reviews') renderReviews();
+  if(sec==='contact') renderContact();
+}
+
+// ══════════════════════════════════════
+// DATA LOADING
+// ══════════════════════════════════════
+async function loadData(){
+  allEvents = await dbSelect('events');
+  allManagers = await dbSelect('manager_profiles');
+  if(currentRole==='customer'||currentRole==='admin'){
+    myBookings = await dbSelect('bookings',{user_id:currentUser?.id});
+  }
+  renderDashboard();
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+function renderDashboard(){
+  const stats=document.getElementById('dashStats');
+  const content=document.getElementById('dashContent');
+  const name=currentUser?._profile?.name||currentUser?.user_metadata?.name||'there';
+
+  if(currentRole==='customer'){
+    stats.innerHTML=`
+      <div class="stat-card blue"><div class="stat-icon"><i data-lucide="ticket" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${myBookings.filter(b=>b.type==='event').length}</div><div class="stat-label">Event Bookings</div></div>
+      <div class="stat-card gold"><div class="stat-icon"><i data-lucide="target" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${myBookings.filter(b=>b.type==='manager').length}</div><div class="stat-label">Manager Requests</div></div>
+      <div class="stat-card green"><div class="stat-icon"><i data-lucide="check-circle" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${myBookings.filter(b=>b.status==='confirmed').length}</div><div class="stat-label">Confirmed</div></div>
+      <div class="stat-card red"><div class="stat-icon"><i data-lucide="calendar" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${allEvents.length}</div><div class="stat-label">Events Available</div></div>`;
+    content.innerHTML=`
+      <div style="background:#fff;border-radius:14px;padding:28px;border:1px solid var(--w100);box-shadow:var(--sh);margin-bottom:20px">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b800);margin-bottom:6px">Welcome back, ${name.split(' ')[0]}! 👋</div>
+        <div style="color:var(--w600);font-size:13px;margin-bottom:20px">Discover extraordinary Kenyan events and connect with professional managers.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showSection('events')">Browse Events</button>
+          <button class="btn btn-outline" onclick="showSection('managers')">Find a Manager</button>
+          <button class="btn btn-ghost" onclick="showSection('bookings')">My Bookings</button>
+        </div>
+      </div>`;
+  } else if(currentRole==='manager'){
+    const reqCount = 0; // will be loaded from DB
+    stats.innerHTML=`
+      <div class="stat-card blue"><div class="stat-icon"><i data-lucide="mail" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statReqs">—</div><div class="stat-label">Total Requests</div></div>
+      <div class="stat-card green"><div class="stat-icon"><i data-lucide="check-circle" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statAccepted">—</div><div class="stat-label">Accepted</div></div>
+      <div class="stat-card gold"><div class="stat-icon"><i data-lucide="image" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statPort">—</div><div class="stat-label">Portfolio Items</div></div>
+      <div class="stat-card red"><div class="stat-icon"><i data-lucide="star" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statRating">—</div><div class="stat-label">Avg Rating</div></div>`;
+    content.innerHTML=`
+      <div style="background:#fff;border-radius:14px;padding:28px;border:1px solid var(--w100);box-shadow:var(--sh);margin-bottom:20px">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b800);margin-bottom:6px">Manager Dashboard, ${name.split(' ')[0]}! 🎯</div>
+        <div style="color:var(--w600);font-size:13px;margin-bottom:20px">Manage your profile, portfolio and incoming booking requests.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showSection('requests')">View Requests</button>
+          <button class="btn btn-outline" onclick="showSection('profile')">Update Profile</button>
+          <button class="btn btn-ghost" onclick="showSection('portfolio')">My Portfolio</button>
+        </div>
+      </div>`;
+    loadManagerStats();
+  } else {
+    stats.innerHTML=`
+      <div class="stat-card blue"><div class="stat-icon"><i data-lucide="ticket" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${allEvents.length}</div><div class="stat-label">Total Events</div></div>
+      <div class="stat-card gold"><div class="stat-icon"><i data-lucide="target" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num">${allManagers.length}</div><div class="stat-label">Managers</div></div>
+      <div class="stat-card green"><div class="stat-icon"><i data-lucide="clipboard-list" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statTotalBooks">—</div><div class="stat-label">Total Bookings</div></div>
+      <div class="stat-card red"><div class="stat-icon"><i data-lucide="users" style="width:28px;height:28px;stroke:var(--b500);stroke-width:1.5;fill:none"></i></div><div class="stat-num" id="statUsers">—</div><div class="stat-label">Users</div></div>`;
+    content.innerHTML=`
+      <div style="background:#fff;border-radius:14px;padding:28px;border:1px solid var(--w100);box-shadow:var(--sh);margin-bottom:20px">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--b800);margin-bottom:6px">Admin Dashboard 👑</div>
+        <div style="color:var(--w600);font-size:13px;margin-bottom:20px">Manage events, users and monitor platform activity.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showSection('admin-events')">Manage Events</button>
+          <button class="btn btn-outline" onclick="showSection('admin-users')">Manage Users</button>
+          <button class="btn btn-ghost" onclick="showSection('admin-bookings')">All Bookings</button>
+        </div>
+      </div>`;
+    loadAdminStats();
+  }
+}
+
+async function loadManagerStats(){
+  const reqs = await dbSelect('bookings',{manager_id:currentUser?.id});
+  const port = await dbSelect('portfolio',{manager_id:currentUser?.id});
+  const revs = await dbSelect('reviews',{manager_id:currentUser?.id});
+  const avgR = revs.length ? (revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1) : '—';
+  document.getElementById('statReqs').textContent=reqs.length;
+  document.getElementById('statAccepted').textContent=reqs.filter(r=>r.status==='accepted').length;
+  document.getElementById('statPort').textContent=port.length;
+  document.getElementById('statRating').textContent=avgR;
+}
+
+async function loadAdminStats(){
+  const books = await dbSelect('bookings');
+  const profiles = await dbSelect('profiles');
+  document.getElementById('statTotalBooks').textContent=books.length;
+  document.getElementById('statUsers').textContent=profiles.length;
+}
+
+// ══════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════
+async function renderEvents(){
+  allEvents = await dbSelect('events');
+  applyEventFilters();
+  // Show add button for admin
+  document.getElementById('addEventBtn').style.display = (currentRole==='admin')?'':'none';
+}
+
+function applyEventFilters(){
+  let list = [...allEvents];
+  if(activeEventFilter!=='all') list=list.filter(e=>e.category===activeEventFilter);
+  if(eventSearch) list=list.filter(e=>e.name.toLowerCase().includes(eventSearch)||e.location?.toLowerCase().includes(eventSearch));
+  const g=document.getElementById('eventsGrid');
+  if(!list.length){
+    g.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${activeEventFilter==='all'?'📅':'🔍'}</div><div class="empty-title">${activeEventFilter==='all'?'No events yet':'No events found'}</div><div class="empty-sub">${activeEventFilter==='all'&&currentRole==='admin'?'Click "Add Event" to create the first event.':'Try a different filter or search term.'}</div></div>`;
+    return;
+  }
+  const evHtml=list.map(e=>`
+    <div class="event-card">
+      <div class="event-img" style="background-image:url('${e.img||"https://images.unsplash.com/photo-ZhQCZjr9fHo?w=600&auto=format&fit=crop"}')">
+        <div class="event-img-overlay"></div>
+        <div class="event-tag">${CAT_ICONS[e.category]||'🎟️'} ${CAT_LABELS[e.category]||e.category}</div>
+        <div class="event-seats">${e.seats} seats left</div>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${e.name}</div>
+        <div class="event-meta">
+          <span>📅 ${formatDate(e.date)} · ${e.time||''}</span>
+          <span>📍 ${e.venue||''}, ${e.location||''}</span>
+        </div>
+        <div class="event-footer">
+          <div class="event-price">KES ${Number(e.price).toLocaleString()}<small> / ticket</small></div>
+          ${currentRole==='admin'
+            ?`<button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">Delete</button>`
+            :`<button class="btn btn-sm btn-primary" onclick="openBookModal('${e.id}')">Book Now</button>`}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterEvents(cat,btn){
+  activeEventFilter=cat;
+  document.querySelectorAll('#sec-events .filter-pill').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyEventFilters();
+}
+
+function searchEvents(val){eventSearch=val.toLowerCase();applyEventFilters();}
+
+async function saveEvent(){
+  const name=document.getElementById('evName').value.trim();
+  const cat=document.getElementById('evCat').value;
+  const price=document.getElementById('evPrice').value;
+  const date=document.getElementById('evDate').value;
+  const time=document.getElementById('evTime').value;
+  const venue=document.getElementById('evVenue').value.trim();
+  const location=document.getElementById('evLocation').value.trim();
+  const seats=document.getElementById('evSeats').value;
+  const img=document.getElementById('evImg').value.trim();
+  const desc=document.getElementById('evDesc').value.trim();
+  if(!name||!cat||!price||!date){showToast('Please fill all required fields.','error');return;}
+  const row={name,category:cat,price:Number(price),date,time,venue,location,seats:Number(seats),img,description:desc,created_by:currentUser?.id};
+  const res=await dbInsert('events',row);
+  if(res){allEvents=[...allEvents,...res];showToast('Event added successfully!','success');}
+  else{allEvents=[...allEvents,{...row,id:'local-'+Date.now()}];showToast('Event saved locally.','info');}
+  closeModal('eventFormModal');
+  renderEvents();
+  loadAdminEvents();
+}
+
+async function deleteEvent(id){
+  if(!confirm('Delete this event?')) return;
+  await dbDelete('events',{id});
+  allEvents=allEvents.filter(e=>e.id!==id);
+  renderEvents(); loadAdminEvents();
+  showToast('Event deleted.','info');
+}
+
+// ══════════════════════════════════════
+// BOOKING MODAL
+// ══════════════════════════════════════
+function openBookModal(eventId){
+  if(!currentUser){showToast('Please log in to book.','error');return;}
+  currentEvent=allEvents.find(e=>e.id===eventId)||allEvents.find(e=>String(e.id)===String(eventId));
+  if(!currentEvent) return;
+  bookingQty=1; selectedTicketType='general'; appliedPromo=null;
+  document.getElementById('bookModalTitle').textContent='Book — '+currentEvent.name;
+  document.getElementById('bookModalSub').textContent=formatDate(currentEvent.date)+' · '+currentEvent.venue+', '+currentEvent.location;
+  document.getElementById('bookFirst').value='';
+  document.getElementById('bookLast').value='';
+  document.getElementById('bookEmail').value=currentUser.email||'';
+  document.getElementById('promoInput').value='';
+  document.getElementById('promoMsg').textContent='';
+  renderTicketTypes();
+  updateOrderSummary();
+  openModal('bookModal');
+}
+
+function renderTicketTypes(){
+  document.getElementById('ticketTypes').innerHTML=Object.entries(TICKET_MULTIPLIERS).map(([k,v])=>`
+    <div class="ticket-type ${k===selectedTicketType?'selected':''}" onclick="selectTicketType('${k}')">
+      <div class="ticket-type-name">${v.label}</div>
+      <div class="ticket-type-mult">×${v.mult} price</div>
+      <div class="ticket-type-price">KES ${Math.round(currentEvent.price*v.mult).toLocaleString()}</div>
+    </div>`).join('');
+}
+
+function selectTicketType(type){
+  selectedTicketType=type;
+  renderTicketTypes();
+  updateOrderSummary();
+}
+
+function changeQty(d){
+  bookingQty=Math.max(1,Math.min(10,bookingQty+d));
+  document.getElementById('qtyNum').textContent=bookingQty;
+  updateOrderSummary();
+}
+
+function updateOrderSummary(){
+  if(!currentEvent) return;
+  const mult=TICKET_MULTIPLIERS[selectedTicketType].mult;
+  const unitPrice=Math.round(currentEvent.price*mult);
+  const subtotal=unitPrice*bookingQty;
+  const fee=Math.round(subtotal*0.1);
+  let discount=0;
+  if(appliedPromo) discount=Math.round((subtotal+fee)*appliedPromo.discount);
+  const total=subtotal+fee-discount;
+  document.getElementById('orderSummary').innerHTML=`
+    <div class="order-row"><span>${bookingQty}× ${TICKET_MULTIPLIERS[selectedTicketType].label}</span><span>KES ${subtotal.toLocaleString()}</span></div>
+    <div class="order-row"><span>Service Fee (10%)</span><span>KES ${fee.toLocaleString()}</span></div>
+    ${appliedPromo?`<div class="order-row discount"><span>✓ ${appliedPromo.label}</span><span>−KES ${discount.toLocaleString()}</span></div>`:''}
+    <div class="order-row total"><span>Total</span><span>KES ${total.toLocaleString()}</span></div>`;
+}
+
+function applyPromo(){
+  const code=document.getElementById('promoInput').value.trim().toUpperCase();
+  const msg=document.getElementById('promoMsg');
+  if(!PROMO_CODES[code]){msg.style.color='var(--red)';msg.textContent='Invalid promo code.';return;}
+  appliedPromo=PROMO_CODES[code];
+  msg.style.color='var(--green)';
+  msg.textContent='✓ '+appliedPromo.label+' applied!';
+  updateOrderSummary();
+}
+
+async function confirmBooking(){
+  const first=document.getElementById('bookFirst').value.trim();
+  const last=document.getElementById('bookLast').value.trim();
+  const email=document.getElementById('bookEmail').value.trim();
+  if(!first||!last||!email){showToast('Please fill all fields.','error');return;}
+  const mult=TICKET_MULTIPLIERS[selectedTicketType].mult;
+  const subtotal=Math.round(currentEvent.price*mult)*bookingQty;
+  const fee=Math.round(subtotal*0.1);
+  const discount=appliedPromo?Math.round((subtotal+fee)*appliedPromo.discount):0;
+  const total=subtotal+fee-discount;
+  const ref='EVT-'+Math.random().toString(36).substr(2,6).toUpperCase();
+  const row={ref,type:'event',event_id:currentEvent.id,event_name:currentEvent.name,
+    user_id:currentUser?.id,name:first+' '+last,email,ticket_type:selectedTicketType,
+    qty:bookingQty,total:'KES '+total.toLocaleString(),status:'confirmed',
+    promo:appliedPromo?.label||null,created_at:new Date().toISOString()};
+  await dbInsert('bookings',row);
+  myBookings=[...myBookings,row];
+  closeModal('bookModal');
+  document.getElementById('successTitle').textContent='Booking Confirmed! 🎉';
+  document.getElementById('successBody').textContent=`${bookingQty}× ${TICKET_MULTIPLIERS[selectedTicketType].label} ticket(s) for ${currentEvent.name}`;
+  document.getElementById('successRef').textContent=ref;
+  openModal('successModal');
+  addNotif(`✅ Booking confirmed for ${currentEvent.name} — Ref: ${ref}`);
+}
+
+// ══════════════════════════════════════
+// MANAGERS
+// ══════════════════════════════════════
+async function renderManagers(){
+  allManagers = await dbSelect('manager_profiles');
+  applyManagerFilters();
+}
+
+function applyManagerFilters(){
+  let list=[...allManagers];
+  if(activeManagerFilter!=='all') list=list.filter(m=>m.specialties&&m.specialties.includes(activeManagerFilter));
+  if(managerSearch) list=list.filter(m=>m.name?.toLowerCase().includes(managerSearch));
+  const g=document.getElementById('managersGrid');
+  if(!list.length){
+    g.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎯</div><div class="empty-title">No managers yet</div><div class="empty-sub">Managers will appear here once they complete their profile.</div></div>`;
+    return;
+  }
+  g.innerHTML=list.map(m=>`
+    <div class="manager-card">
+      <div class="manager-cover" style="background-image:url('${m.cover_img||"https://images.unsplash.com/photo-ZhQCZjr9fHo?w=600&auto=format&fit=crop"}')">
+        <div class="manager-cover-overlay"></div>
+        <div class="manager-avail ${m.available?'yes':'no'}">${m.available?'✅ Available':'⛔ Booked'}</div>
+      </div>
+      <div class="manager-body">
+        <div class="manager-avatar">${m.emoji||'🎯'}</div>
+        <div class="manager-name">${m.name||'Manager'}</div>
+        <div class="manager-title">${m.title||''}</div>
+        <div class="manager-tags">${(m.tags||[]).map(t=>`<span class="manager-tag">${t}</span>`).join('')}</div>
+        <div class="manager-bio">${m.bio||''}</div>
+        <div class="manager-stats">
+          <div class="m-stat"><div class="m-stat-num">${m.events_count||0}</div><div class="m-stat-label">Events</div></div>
+          <div class="m-stat"><div class="m-stat-num">${m.clients_count||0}</div><div class="m-stat-label">Clients</div></div>
+          <div class="m-stat"><div class="m-stat-num">${m.rating||'—'}</div><div class="m-stat-label">Rating</div></div>
+        </div>
+        <div class="manager-fee">Starting from <strong>KES ${Number(m.fee||0).toLocaleString()}</strong> / event</div>
+        <div class="manager-actions">
+          <button class="btn btn-outline btn-sm btn-block" onclick="openPortfolioView('${m.id}')">View Portfolio</button>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" style="flex:1" onclick="openRequestModal('${m.id}')">Send Request</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterManagers(cat,btn){
+  activeManagerFilter=cat;
+  document.querySelectorAll('#sec-managers .filter-pill').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyManagerFilters();
+}
+function searchManagers(val){managerSearch=val.toLowerCase();applyManagerFilters();}
+
+// ══════════════════════════════════════
+// PORTFOLIO (view)
+// ══════════════════════════════════════
+async function openPortfolioView(managerId){
+  const m=allManagers.find(x=>String(x.id)===String(managerId));
+  if(!m) return;
+  document.getElementById('portModalName').textContent=(m.name||'Manager')+' — Portfolio';
+  document.getElementById('portModalTitle').textContent=m.title||'';
+  document.getElementById('portSendReqBtn').onclick=()=>{closeModal('portfolioModal');openRequestModal(managerId);};
+  const items=await dbSelect('portfolio',{manager_id:managerId});
+  const g=document.getElementById('portModalGrid');
+  if(!items.length){
+    g.innerHTML=`<div class="empty-state"><div class="empty-icon">🖼️</div><div class="empty-title">No portfolio items yet</div></div>`;
+  } else {
+    g.innerHTML=items.map(p=>`
+      <div class="portfolio-item">
+        <div class="portfolio-img" style="background-image:url('${p.img||""}')"></div>
+        <div class="portfolio-info">
+          <div class="portfolio-name">${p.name||''}</div>
+          <div class="portfolio-year">${p.year||''} · ${p.category||''}</div>
+          ${p.description?`<div style="font-size:11px;color:var(--w600);margin-top:4px">${p.description}</div>`:''}
+        </div>
+      </div>`).join('');
+  }
+  openModal('portfolioModal');
+}
+
+// ══════════════════════════════════════
+// MANAGER REQUEST
+// ══════════════════════════════════════
+function openRequestModal(managerId){
+  if(!currentUser){showToast('Please log in to send a request.','error');return;}
+  currentManager=allManagers.find(m=>String(m.id)===String(managerId));
+  if(!currentManager) return;
+  document.getElementById('reqModalTitle').textContent='Request — '+currentManager.name;
+  document.getElementById('reqModalSub').textContent=currentManager.title||'';
+  document.getElementById('reqName').value=currentUser?._profile?.name||'';
+  document.getElementById('reqPhone').value=currentUser?._profile?.phone||'';
+  document.getElementById('reqEmail').value=currentUser?.email||'';
+  openModal('requestModal');
+}
+
+async function submitRequest(){
+  const name=document.getElementById('reqName').value.trim();
+  const phone=document.getElementById('reqPhone').value.trim();
+  const email=document.getElementById('reqEmail').value.trim();
+  const eventType=document.getElementById('reqEventType').value;
+  const date=document.getElementById('reqDate').value;
+  const guests=document.getElementById('reqGuests').value;
+  const budget=document.getElementById('reqBudget').value;
+  const desc=document.getElementById('reqDesc').value.trim();
+  if(!name||!email||!date){showToast('Please fill all required fields.','error');return;}
+  const ref='REQ-'+Math.random().toString(36).substr(2,6).toUpperCase();
+  const row={ref,type:'manager',manager_id:currentManager?.id,event_name:'Manager: '+currentManager?.name,
+    user_id:currentUser?.id,name,email,phone,event_type:eventType,event_date:date,
+    guests_count:guests,budget_range:budget,description:desc,
+    qty:1,total:'TBD',status:'pending',created_at:new Date().toISOString()};
+  await dbInsert('bookings',row);
+  myBookings=[...myBookings,row];
+  closeModal('requestModal');
+  document.getElementById('successTitle').textContent='Request Sent! 📩';
+  document.getElementById('successBody').textContent=`Your request has been sent to ${currentManager.name}. They will respond within 48 hours.`;
+  document.getElementById('successRef').textContent=ref;
+  openModal('successModal');
+  addNotif(`📩 Request sent to ${currentManager.name} — Ref: ${ref}`);
+}
+
+// ══════════════════════════════════════
+// MY BOOKINGS
+// ══════════════════════════════════════
+async function loadMyBookings(){
+  myBookings=await dbSelect('bookings',{user_id:currentUser?.id});
+  const tb=document.getElementById('bookingsTbody');
+  if(!myBookings.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No bookings yet. <a onclick="showSection('events')" style="color:var(--b600);cursor:pointer">Browse events →</a></td></tr>`;return;}
+  tb.innerHTML=myBookings.map(b=>`<tr>
+    <td style="font-family:monospace;color:var(--b600)">${b.ref}</td>
+    <td><strong>${b.event_name}</strong></td>
+    <td><span class="badge ${b.type==='event'?'badge-blue':'badge-gold'}">${b.type}</span></td>
+    <td>${b.total}</td>
+    <td><span class="badge ${b.status==='confirmed'?'badge-green':b.status==='pending'?'badge-gold':'badge-red'}">${b.status}</span></td>
+    <td>${formatDate(b.created_at)}</td>
+    <td>${b.status!=='cancelled'?`<button class="btn btn-sm btn-danger" onclick="cancelBooking('${b.ref}')">Cancel</button>`:''}</td>
+  </tr>`).join('');
+}
+
+async function cancelBooking(ref){
+  if(!confirm('Cancel this booking?')) return;
+  await dbUpdate('bookings',{ref},{status:'cancelled'});
+  const b=myBookings.find(x=>x.ref===ref);
+  if(b) b.status='cancelled';
+  loadMyBookings();
+  showToast('Booking cancelled.','info');
+}
+
+// ══════════════════════════════════════
+// MANAGER PROFILE SETUP
+// ══════════════════════════════════════
+async function renderManagerProfile(){
+  const profiles=await dbSelect('manager_profiles',{id:currentUser?.id});
+  managerProfile=profiles[0]||null;
+  const mp=managerProfile||{};
+  document.getElementById('profileContent').innerHTML=`
+    <div class="setup-card">
+      <div class="setup-title">Professional Profile</div>
+      <div class="setup-sub">This is what clients see when they browse managers.</div>
+      <div class="form-group"><label>Display Name</label><input type="text" id="mpName" value="${mp.name||''}" placeholder="Jane Wanjiku"></div>
+      <div class="form-group"><label>Professional Title</label><input type="text" id="mpTitle" value="${mp.title||''}" placeholder="Senior Event Director"></div>
+      <div class="form-group"><label>Profile Emoji</label><input type="text" id="mpEmoji" value="${mp.emoji||'🎯'}" placeholder="🎯" style="font-size:24px;width:80px"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Starting Fee (KES)</label><input type="number" id="mpFee" value="${mp.fee||''}" placeholder="50000"></div>
+        <div class="form-group"><label>Availability</label>
+          <select id="mpAvail"><option value="true" ${mp.available!==false?'selected':''}>Available</option><option value="false" ${mp.available===false?'selected':''}>Not Available</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Cover Photo URL</label><input type="url" id="mpCover" value="${mp.cover_img||''}" placeholder="https://images.unsplash.com/photo-..."></div>
+      <div class="form-group"><label>Bio</label><textarea id="mpBio" rows="4" placeholder="Describe your experience, expertise and what makes you unique...">${mp.bio||''}</textarea></div>
+      <div class="form-group"><label>Specialties (press Enter to add)</label>
+        <div class="tags-input" id="specTags" onclick="document.getElementById('specInput').focus()">
+          ${(mp.specialties||[]).map(s=>`<div class="tag-chip">${s}<button onclick="removeTag('spec','${s}')">×</button></div>`).join('')}
+          <input id="specInput" placeholder="e.g. wedding" onkeydown="handleTagInput(event,'spec')">
+        </div>
+      </div>
+      <div class="form-group"><label>Service Tags (shown on card)</label>
+        <div class="tags-input" id="tagTags" onclick="document.getElementById('tagInput').focus()">
+          ${(mp.tags||[]).map(t=>`<div class="tag-chip">${t}<button onclick="removeTag('tag','${t}')">×</button></div>`).join('')}
+          <input id="tagInput" placeholder="e.g. Weddings" onkeydown="handleTagInput(event,'tag')">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Total Events Done</label><input type="number" id="mpEvents" value="${mp.events_count||''}" placeholder="50"></div>
+        <div class="form-group"><label>Total Clients</label><input type="number" id="mpClients" value="${mp.clients_count||''}" placeholder="30"></div>
+      </div>
+    </div>`;
+}
+
+function handleTagInput(e,type){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const inp=document.getElementById(type+'Input');
+    const val=inp.value.trim().replace(',','');
+    if(!val) return;
+    const container=document.getElementById(type+'Tags');
+    const chip=document.createElement('div');
+    chip.className='tag-chip';
+    chip.innerHTML=`${val}<button onclick="removeTag('${type}','${val}')">×</button>`;
+    chip.dataset.val=val;
+    container.insertBefore(chip,inp);
+    inp.value='';
+  }
+}
+
+function removeTag(type,val){
+  const container=document.getElementById(type+'Tags');
+  container.querySelectorAll('.tag-chip').forEach(chip=>{if(chip.dataset.val===val||chip.textContent.trim().startsWith(val))chip.remove();});
+}
+
+function getTagValues(type){
+  return [...document.getElementById(type+'Tags').querySelectorAll('.tag-chip')].map(c=>c.dataset.val||c.textContent.replace('×','').trim());
+}
+
+async function saveManagerProfile(){
+  const name=document.getElementById('mpName').value.trim();
+  const title=document.getElementById('mpTitle').value.trim();
+  const emoji=document.getElementById('mpEmoji').value.trim();
+  const fee=document.getElementById('mpFee').value;
+  const available=document.getElementById('mpAvail').value==='true';
+  const cover_img=document.getElementById('mpCover').value.trim();
+  const bio=document.getElementById('mpBio').value.trim();
+  const specialties=getTagValues('spec');
+  const tags=getTagValues('tag');
+  const events_count=document.getElementById('mpEvents').value;
+  const clients_count=document.getElementById('mpClients').value;
+  if(!name){showToast('Please enter your name.','error');return;}
+  const row={id:currentUser?.id,name,title,emoji,fee:Number(fee),available,cover_img,bio,
+    specialties,tags,events_count:Number(events_count),clients_count:Number(clients_count),
+    updated_at:new Date().toISOString()};
+  if(managerProfile){
+    await dbUpdate('manager_profiles',{id:currentUser?.id},row);
+  } else {
+    await dbInsert('manager_profiles',row);
+  }
+  managerProfile=row;
+  showToast('Profile saved successfully!','success');
+  allManagers=await dbSelect('manager_profiles');
+}
+
+// ══════════════════════════════════════
+// MY PORTFOLIO (Manager)
+// ══════════════════════════════════════
+async function loadMyPortfolio(){
+  const items=await dbSelect('portfolio',{manager_id:currentUser?.id});
+  const g=document.getElementById('myPortfolioGrid');
+  if(!items.length){
+    g.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🖼️</div><div class="empty-title">No portfolio items yet</div><div class="empty-sub">Add photos of your past events to attract clients.<br>Click "Add Work" above to get started.</div></div>`;
+    return;
+  }
+  g.innerHTML=items.map(p=>`
+    <div class="portfolio-item">
+      <div class="portfolio-img" style="background-image:url('${p.img||""}')"></div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">${p.name||''}</div>
+        <div class="portfolio-year">${p.year||''} · ${p.category||''}</div>
+        ${p.description?`<div style="font-size:11px;color:var(--w600);margin-top:4px">${p.description}</div>`:''}
+        <button class="btn btn-sm btn-danger" style="margin-top:8px;width:100%" onclick="deletePortfolioItem('${p.id}')">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+async function addPortfolioItem(){
+  const name=document.getElementById('portName').value.trim();
+  const img=document.getElementById('portImg').value.trim();
+  const year=document.getElementById('portYear').value;
+  const category=document.getElementById('portCat').value;
+  const description=document.getElementById('portDesc').value.trim();
+  if(!name){showToast('Please enter event name.','error');return;}
+  const row={manager_id:currentUser?.id,name,img,year:Number(year),category,description,created_at:new Date().toISOString()};
+  await dbInsert('portfolio',row);
+  closeModal('addPortfolioModal');
+  document.getElementById('portName').value='';
+  document.getElementById('portImg').value='';
+  document.getElementById('portYear').value='';
+  document.getElementById('portDesc').value='';
+  loadMyPortfolio();
+  showToast('Portfolio item added!','success');
+}
+
+async function deletePortfolioItem(id){
+  if(!confirm('Remove this portfolio item?')) return;
+  await dbDelete('portfolio',{id});
+  loadMyPortfolio();
+  showToast('Item removed.','info');
+}
+
+// ══════════════════════════════════════
+// MANAGER: INCOMING REQUESTS
+// ══════════════════════════════════════
+async function loadRequests(){
+  const reqs=await dbSelect('bookings',{manager_id:currentUser?.id});
+  const tb=document.getElementById('requestsTbody');
+  if(!reqs.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No requests yet.</td></tr>`;return;}
+  tb.innerHTML=reqs.map(r=>`<tr>
+    <td style="font-family:monospace;color:var(--b600)">${r.ref}</td>
+    <td><strong>${r.name}</strong><br><span style="font-size:11px;color:var(--w400)">${r.email}</span></td>
+    <td>${r.event_type||'—'}</td>
+    <td>${r.event_date?formatDate(r.event_date):'—'}</td>
+    <td>${r.budget_range||'—'}</td>
+    <td><span class="badge ${r.status==='accepted'?'badge-green':r.status==='pending'?'badge-gold':'badge-red'}">${r.status}</span></td>
+    <td style="display:flex;gap:6px">
+      ${r.status==='pending'?`
+        <button class="btn btn-sm btn-green" onclick="updateRequest('${r.ref}','accepted')">Accept</button>
+        <button class="btn btn-sm btn-danger" onclick="updateRequest('${r.ref}','declined')">Decline</button>`:'—'}
+    </td>
+  </tr>`).join('');
+}
+
+async function updateRequest(ref,status){
+  await dbUpdate('bookings',{ref},{status});
+  loadRequests();
+  showToast(`Request ${status}!`,status==='accepted'?'success':'info');
+}
+
+// ══════════════════════════════════════
+// ADMIN SECTIONS
+// ══════════════════════════════════════
+async function loadAdminEvents(){
+  const evs=await dbSelect('events');
+  const tb=document.getElementById('adminEventsTbody');
+  if(!evs.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--w400)">No events yet. Click "Add Event" to create one.</td></tr>`;return;}
+  tb.innerHTML=evs.map(e=>`<tr>
+    <td><strong>${e.name}</strong></td>
+    <td><span class="badge badge-blue">${CAT_ICONS[e.category]||''} ${CAT_LABELS[e.category]||e.category}</span></td>
+    <td>${formatDate(e.date)}</td>
+    <td>${e.venue||''}, ${e.location||''}</td>
+    <td>KES ${Number(e.price).toLocaleString()}</td>
+    <td>${e.seats}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">Delete</button></td>
+  </tr>`).join('');
+}
+
+async function loadAdminUsers(){
+  const users=await dbSelect('profiles');
+  const tb=document.getElementById('adminUsersTbody');
+  if(!users.length){tb.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--w400)">No users yet.</td></tr>`;return;}
+  tb.innerHTML=users.map(u=>`<tr>
+    <td><strong>${u.name||'—'}</strong></td>
+    <td>${u.email||'—'}</td>
+    <td><span class="badge ${u.role==='admin'?'badge-red':u.role==='manager'?'badge-gold':'badge-blue'}">${u.role||'customer'}</span></td>
+    <td>${u.phone||'—'}</td>
+    <td>${formatDate(u.created_at)}</td>
+    <td></td>
+  </tr>`).join('');
+}
+
+async function loadAdminBookings(){
+  const books=await dbSelect('bookings');
+  const tb=document.getElementById('adminBookingsTbody');
+  if(!books.length){tb.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--w400)">No bookings yet.</td></tr>`;return;}
+  tb.innerHTML=books.map(b=>`<tr>
+    <td style="font-family:monospace;color:var(--b600)">${b.ref}</td>
+    <td>${b.name||'—'}</td>
+    <td>${b.event_name||'—'}</td>
+    <td>${b.total}</td>
+    <td><span class="badge ${b.status==='confirmed'?'badge-green':b.status==='pending'?'badge-gold':'badge-red'}">${b.status}</span></td>
+    <td>${formatDate(b.created_at)}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════
+// REVIEWS
+// ══════════════════════════════════════
+async function renderReviews(){
+  const reviews=await dbSelect('reviews');
+  const div=document.getElementById('reviewsContent');
+  if(!reviews.length){
+    div.innerHTML=`<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-title">No reviews yet</div><div class="empty-sub">Reviews will appear here after customers rate their experiences.</div></div>`;
+    return;
+  }
+  div.innerHTML=`<div class="grid-2">${reviews.map(r=>`
+    <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid var(--w100);box-shadow:var(--sh)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div><strong style="color:var(--b800)">${r.user_name||'Anonymous'}</strong><div style="font-size:11px;color:var(--w400)">${r.event_name||'Event'}</div></div>
+        <div style="color:#f59e0b;font-size:16px">${'★'.repeat(r.rating||5)}</div>
+      </div>
+      <div style="font-size:13px;color:var(--w600);line-height:1.6">${r.text||''}</div>
+      <div style="font-size:11px;color:var(--w400);margin-top:8px">${formatDate(r.created_at)}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ══════════════════════════════════════
+// CONTACT
+// ══════════════════════════════════════
+function renderContact(){
+  var h = "";
+  h += '<div style="max-width:820px;margin:0 auto">';
+
+  /* Social Media */
+  h += '<div style="background:#fff;border-radius:16px;padding:32px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,.08);margin-bottom:24px">';
+  h += '<div style="font-family:Playfair Display,serif;font-size:20px;font-weight:700;color:#1e3a5f;margin-bottom:6px">Find Us On Social Media</div>';
+  h += '<div style="font-size:13px;color:#94a3b8;margin-bottom:24px">Reach us on any of our platforms — we respond within 1 hour</div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">';
+  h += '<a href="https://wa.me/254713620797" target="_blank" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#f0fdf4;border:1px solid #86efac;text-decoration:none">';
+  h += '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAvAAEAAwADAQAAAAAAAAAAAAAFAAMGAQIEBwEBAQEAAAAAAAAAAAAAAAAAAwIB/9oADAMBAAIQAxAAAALKXTdZIcR4MMjT9AwqO8sQiYoFpWQZp6Zlp4tZj7rVvuXIJ3CylG//xAAC/9oADAMBAAIAAwAAACEU0kyegfyH/8QAAv/aAAwDAQACAAMAAAAQ6J2PCa0+W//EACIRAAIDAAECBwAAAAAAAAAAAAECAAMRBQQTFSExQXGRof/aAAgBAgEBPwCyxK0LucAniiBs7TZK7EsQOh0GckWVaG9g2mW0P1Vvdqwhh9fM4wMFuB9A37L6EuQKxIG75QcYgbRcwErrStAiDAJ//8QAIREAAgEEAgMBAQAAAAAAAAAAAgMBAAQFERIxIVGRYYH/2gAIAQMBAT8Ae9aFkxhaGKnPqg9Sg+Pvcb+Uh63rFiy2M1nSMBtjiNiLNzH7HVXNo3IPl9vxITiN+dSMxHU1gRYIXAl1DIj+x3V3ahdLhZyUDy34ocCsT2NwyB9R39pCFoWK1joYr//EAC0QAAIBAQYDBwUBAAAAAAAAAAIDAQAEBQYSIjERQVIQITJRYaGxExQjJHFi/9oACAEBAAE/AqShzzyKCSmlYbtJRraI+9Nw3aRjQ0S9qchyDyNCRnsQk3uBQblNACbuTC1xr5zTGOKdclQOYHhOaMU3ikltjXymnpNDjUe4zWG1QVpafSPzUHBWuCLbPV5Zfx+fYk8jQL1rEioG0qPqH4rDbYG0tDqH4pwZGmPrS2reuFOnv5FQXcPAsxfzhUK/Y+nE8dW9YkbBWlQdI/NXIqWXgv8AzxmrShznzMD3edGloeIJpcWktIZ+FGabuTLGTr5RT3G9xtPcpq7rw+xlhQrMRbd+1Nv68GbHAfyKViS0jGtQl7U3ElpKNChH3pz3PPO05Kez/8QAJRABAAEDAwMEAwAAAAAAAAAAAQARIUExYXEQweGBkaHRUbHw/9oACAEBAAE/IYa2J7yoePJqnb08463Jzx0NDSH3A/qPIyvKpw2+IlUHrBqgK9whqaTneNXGE6yL4Yn4Gft0QDAhTzjLlxpKIYXtKcAyuTV1xb2CjgQ451lrMV/Usy4ArRCgPS0E1DAoQv6zwEcDWP1KbBAVlkYtX9aynN7GaB5tlxuD26f/xAAeEAEAAgIDAQEBAAAAAAAAAAABABEhQTFRYRBxgf/aAAgBAQABPxCOQ2jgO04CCPMvD5yb8TobRwO0YT5fIH1BteBDH/W5Xc8BYssNPUB/J2R/Ripfh5HU64C30NDxIK4sup6Q88AahXFsc9fKY5vejhIbYMOTMGTFjrerIzh4V2EJU0qO0ZcPIscKZYj4sue1D8WE1+1JA1Ffs7K/EnWGP9B1FH7D5XU7NC+oNDwIKYHKRBVAPEYdybkPPerCMdt4DoGA+f/Z" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">';
+  h += '<div><div style="font-weight:700;color:#166534;font-size:13px">WhatsApp</div><div style="font-size:11px;color:#15803d">Chat with us now</div></div></a>';
+  h += '<a href="https://facebook.com/eventconnet" target="_blank" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;text-decoration:none">';
+  h += '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAsAAEAAwEBAAAAAAAAAAAAAAAFAAEGBAMBAQEAAAAAAAAAAAAAAAAAAAME/9oADAMBAAIQAxAAAALKXHkEyOovNhqfBCnrbEbpjQ9+2G2cDbEQeR4C5rNvWapB7gZRt//EAAL/2gAMAwEAAgADAAAAIQQiVsCgbwf/xAAC/9oADAMBAAIAAwAAABDrjb+J27Z7/8QAIxEAAQMEAQUBAQAAAAAAAAAAAQIDBQAEERIyBhMUITEVov/aAAgBAgEBPwCOjnL5wgHVCeSqfiYe3SEvPqQo/CVe6kY5yycAJ2QriquntPAOPvcO1OPvuS267ArUG8Bon+q6h08BOfvcGtR0i5YuEgbIVyTQlrb9M3Wq9ezrjHvNSMi5fOAkaoTxTX//xAAjEQABBAEDBQEBAAAAAAAAAAACAQMFEgAEETIGExUhMRRS/9oACAEDAQE/AJaWZjWRVRu4fAM007P6oyJjTAYivtEFdsiZZqRaJUGjgcwzqu/kxt87I1xrTaZqDo3KIAK9urwjt7/n7nSl/Jltvt2StktEsyTIopUcDgeLBazw6aKzd/0Xtuta5ExLMaySIV3D5nn/xAAoEAABBAECBAYDAAAAAAAAAAABAAIEEQMFEBJBYWIhMTRxcoIkQlL/2gAIAQEAAT8CQBJoJsHOeQHunQc45A+yIINHYAk0FHjtxN7uZTWlxAA8ShpcivNikxm5Qf6HkUQQaKgtvOOgvbTR+T9StQk5mZuFryBW05tZz1FqC6s46itosvFlIY0Gw1SJmLC4sLTdbTnXnPQUgSDYUeQ3K3u5haZ6n6Fal6k/EKRIbib3cgiSTZ2BINhRtVlR3cTeE+H7BSdUlSHcR4R8USSbO3//xAAjEAEAAgEDAwUBAAAAAAAAAAABABEhEDFBscHRUWFx4fHw/9oACAEBAAE/IYABV2CF2/JeIXZ8l5iAETcdAAWrQQFgV+BE7KUERZJ9LfEAsH5EQBSNJBc83ZoTd4Q6QCZHb3i23BccXZBM83doE3mKFYi0uYoKzoJji7oASkbGAs0D7Cb38baYRZtH2MQJatroARE2SZuOG50qIbWqwrrcQIq7rp//xAAiEAEAAgAGAgMBAAAAAAAAAAABABEQITFBYbHB8FHR8aH/2gAIAQEAAT8Qj4WoFrAfAvpMR8C+kR8LUCkwdwMDVWZfC9jaHeYPVWGlre3UMEsDlN3EdQsjUSBh+M7wPAL/ADEJyfp1bCIm1bWAhR5Z1Ew/GdYGnihskHRYPilFZHLFVViIWeWdx3AwNRJl89QNp7T5wJy+eoG0dQsjVXB0LWiklir7OdsKW853th0LWi1w/9k=" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">';
+  h += '<div><div style="font-weight:700;color:#1e40af;font-size:13px">Facebook</div><div style="font-size:11px;color:#1d4ed8">Like our page</div></div></a>';
+  h += '<a href="https://twitter.com/eventconnect" target="_blank" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;text-decoration:none">';
+  h += '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAsAAEAAwEBAQAAAAAAAAAAAAAEAAIFAwEGAQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAL5S8WEmnwB0YYiDoNzh72MM6TEWG4pOZBg5Q//xAAC/9oADAMBAAIAAwAAACGQBBSQAgAT/8QAAv/aAAwDAQACAAMAAAAQEIIQMgQAA//EABQRAQAAAAAAAAAAAAAAAAAAADD/2gAIAQIBAT8AH//EABQRAQAAAAAAAAAAAAAAAAAAADD/2gAIAQMBAT8AH//EACUQAAEDAwQCAgMAAAAAAAAAAAIAAQMREjIEEDFRQbETIiFSYf/aAAgBAQABPwJWF0rC6VhdKwutgyZRxlKYgOT8eFPotTAN0gUatOWf0o4jlNgAau6dqPRHk6DJtgmGUCmdq/i3Uj6Nam3Rh8Mb1I2qUnYv4bY8nQZNtGQ6BvsN0pt9h/UOn/ro4RlAYRerP9tMXsHXCPJ0GTKMyjNjHluPKIiInInq78qDW6mAbYzo1a8M/tSSHKZGeT8+EeT7Xl2ry7V5dq8u9v/EACEQAQACAAYCAwAAAAAAAAAAAAEAERAhMUFRYSCBMHGx/9oACAEBAAE/IfPbbFWK0FLPucv6FV7sxpWmIiKrGsm/zHYURGklZMg+5s9wK4dnZdPPjsDRz50SBXRa+JFIlJqY7LKD2kM30xFCrTus4cwc71RjlCtoCz6+Dbbf/8QAHxABAAIBBQEBAQAAAAAAAAAAAQARsSExQVHwYRDx/9oACAEBAAE/EAVALWeCTwSeCTwSIiiUkyMSmmvonFsIMDrZrp0SN0NDo21VWgDlYziUqBZ02EmBiZGI/ZAiNInJH7b/AIfT5cXsWYpqPvc/zAxMjEBWiC+ob+RQ/iTk+Hl70eshEKRNxmBiZGILgJEBs0pHQjat1CsRlfTkd9ElTFZTsohMDEFERpJ4BPAJ4BPAIqqraz//2Q==" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">';
+  h += '<div><div style="font-weight:700;color:#0f172a;font-size:13px">Twitter / X</div><div style="font-size:11px;color:#475569">Follow updates</div></div></a>';
+  h += '<a href="https://instagram.com/eventconnect" target="_blank" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#fdf2f8;border:1px solid #f9a8d4;text-decoration:none">';
+  h += '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAwAAEAAQUBAAAAAAAAAAAAAAAGAwABAgQFBwEBAQEBAAAAAAAAAAAAAAAAAwIEAP/aAAwDAQACEAMQAAACKZ0iauBSO6WZjSnYKRMbY492tXRiBeabUlto2e+ebWfN6LCKxjkJDOBb/8QAAv/aAAwDAQACAAMAAAAhYXOl+sgSj//EAAL/2gAMAwEAAgADAAAAELvESx6TRXf/xAAmEQACAgIBAwIHAAAAAAAAAAABAgMEBREAEhNBBnEVMTJRYZOi/9oACAECAQE/AMZQpzRyT3LDJErdIVBt3b8b4tP04x0PiH7IOZbEwVoIrVWZngdyhDjTo48HmUy60K8vkonc6fdgnI/UcncEriMVigIfqG96+nXz3vkORNrHqFbaO4kHuB08ymJe3YgsRSKHQFHRxtXQ+Dy5gu9AUSrULeOtpAP55i6titWCTuhb7INKoHgc/8QAJREAAgIBBAEDBQAAAAAAAAAAAQIDBBEABRIxMgYUgVFxcqGx/9oACAEDAQE/AIKzzeOe8AAZJOpdmuxoWMEwwOyox/dGOZPNfka9NNWho1ZnUFhuTg/iIDpdwqzZBVzbM/1bjx59Y8eHHXqilCgtWYvH3yxj5hVtVr5irPXYEoX5gjtW61DdMcgYyyj7Bc/vW6bytupDUhjZYkkMjM5y7uRjJ1//xAA2EAABAwIBBgoLAQAAAAAAAAABAAIDBBETBRASMTOxISIyQVFSYYGDohQVJDRDU1RjcaGj0f/aAAgBAQABPwJNje7UFgS9Vejy9VOjezlNzRt03gKnpYRDjTE6F7NaOdYuT/of6FNfQuNhQG/ZIVUQRYONDcx3s5p1tUjdF5Cpts1TD2Kit9zehGyniYTEHyPF+NqAXFmjke2PDljF+LwAhQe41vh71UbZypBeoYPysO9LSjo096wWysYCbOaLdydG2GOQA3c4W7kxujR1vh71U7Zyp5MOZj+gqlcx0QGtusFaDOlSRxc7/wBKskjEJYzgbrJPOpXacjjmgrKqn2UpHZrXrnKXz/K3/EcrZQPx/KFLUzy8t5Ob/8QAIhAAAgECBgMBAAAAAAAAAAAAAAExESEQQWFxsfBRkdGh/9oACAEBAAE/ISZ2djR1NE8LXDVdjdRUJb/DemkPm8llMYxm0+CEcJ2OXwPa0G0+x2axRQs58x2wqqVHTg78gdIAcicXDF7j+kLMbuHh8CX0XNnYqAqWQqHyNKEVUkvzwShhu2CRpDsT08CJfp2PQ5C/MP/EACIQAQACAAUFAQEAAAAAAAAAAAEAESExQXGREFFhsfCB0f/aAAgBAQABPxCWaZ3yOWfP+8FyP35hwhu45Oj7nbGLNBG5Pih2EBwH5MMjlBP6gHiTiCmbie3wDiQX888s5Wt4SoZ9iJazS1i2HLsFhU1EA64LOUAhR/OeSn2zS/Q/oYVinW1sTZIHJrW/u1WA3Rg/FCH3ywsb4kUx3CqjdXqeGDp74pt2NhPZDRD0EEKuACjo4T9m5BTqJk8JJ2cADp//2Q==" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">';
+  h += '<div><div style="font-weight:700;color:#9d174d;font-size:13px">Instagram</div><div style="font-size:11px;color:#be185d">See our events</div></div></a>';
+  h += '</div></div>';
+
+  /* Payment Methods */
+  h += '<div style="background:#fff;border-radius:16px;padding:32px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,.08);margin-bottom:24px">';
+  h += '<div style="font-family:Playfair Display,serif;font-size:20px;font-weight:700;color:#1e3a5f;margin-bottom:6px">Accepted Payment Methods</div>';
+  h += '<div style="font-size:13px;color:#94a3b8;margin-bottom:24px">Secure payment options for your convenience</div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px">';
+  var payments = [
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAvAAADAQEBAAAAAAAAAAAAAAAEBQYAAgcBAAMBAQAAAAAAAAAAAAAAAAECBAMA/9oADAMBAAIQAxAAAAKUIHYAMO7IPMwoB4DjHAsONQuqMlXnoTBe8+YL2HJYbaXOPXsF9Wn/xAAC/9oADAMBAAIAAwAAACEFKtLwoMGP/8QAAv/aAAwDAQACAAMAAAAQs/18T049U//EACMRAAEDAwIHAAAAAAAAAAAAAAIBAwQANLFycxAiMTIzYZL/2gAIAQIBAT8AeJRZcJOqAqpRNzUHmlD8pUe3Z0DipFu9oLFKcUu6Sq1H8DXsEWpFu9tljhHt2dscV//EACMRAAICAgECBwAAAAAAAAAAAAECBBEAAxIycQUGECExQWH/2gAIAQMBAT8AY0rH8yPDnSnKaEbYwUsVRbNDACoAYEED3By1Fll5D7HxeQ/NywNbiH4fG1uwAZzyYmslTZM7e0mQ/PY9Fjj9Ddj6J0L2Gf/EADEQAAACCAQEAwkAAAAAAAAAAAEDAAIEBRARNLESEyGCFCIxgRUyUUFCUmFkcaGi4f/aAAgBAQABPwJGUjPPUKxSn7U8C+o/X+oW5cBii2fOSwDLCj0rju1ouuuJ3WTLL+AEOamIo3KXkA/bojzEBbTRD5Wi7Rk2FjKfXTsgtjzxGjwy+vl5R5UVYG45aYlra9RW0RuAVDxKH3ZfmLrrid1k4pT0FOKU9BR6Vx220XXXE7rRelcdttF11xPe0XpXHdrQ/8QAIRAAAgEEAgIDAAAAAAAAAAAAAREAEDFh8CFRcaFBwdH/2gAIAQEAAT8hnZDsaQdGEfR3Ci1eAAobGu5nAIfTAxkHJs8lCOAg8SPGpR5JauecBERaZBCCJP8AUi9D8gwddzOBfPrhXx65uY13M67mNdXOurjT/8QAIBABAAIBAwUBAAAAAAAAAAAAAQARMRAhQSAwUZHRwf/aAAgBAQABPxCKd7evGzxoxR2l0rIjpBb99C2IMHks3OyiWzAsGHTa4sdVlOaxGnSwUNIt0/I3llNKtiyj++hug3PNH1LDc8WfXabbbYa9Y6d//9k=",name:"M-Pesa",sub:"Safaricom Pay",popular:true},
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAuAAADAQEBAAAAAAAAAAAAAAAABAUDBgEBAAMBAAAAAAAAAAAAAAAAAAECAwD/2gAMAwEAAhADEAAAAuUHm7RjFkYRiyop1tw+lomPhswygdVyo2bcYlSyRhhZURFP/8QAAv/aAAwDAQACAAMAAAAhPOPaW/zyz//EAAL/2gAMAwEAAgADAAAAEN/e9eiX/b//xAAjEQACAQMEAgMBAAAAAAAAAAABAgMABBEFEhMhFlMxcZFB/9oACAECAQE/ALXRJriBJeVFDDIFeOze9Pw1daJNbwPLyowUZIpUuxaadNbvJ0rI6DtTuBwT9Gt16rrkzMolbI2ntRgZzipJLp7C/wCdHXIDLuHwG/g+qtdbmt4Ei4kYKMA15FN6E/TV1rc1xA8XEihuia//xAAlEQACAQMDAwUBAAAAAAAAAAABAgMABBEFEzESFSEiMkFTkXH/2gAIAQMBAT8AuNWihmePbYleTXe4vpb9q31aKaZI9tgW4NObc3d4kwT3BlY+D6SMgf0V02rI2BECYxg5Hhj5xikS3W8s9llOD0tg8kfNXGkxTTPJuMC3IrskX3N+Vb6TFDMkm4xK8Cv/xAArEAABAwIFAgQHAAAAAAAAAAABAAIDBBESEyFSkRQzICJhciMxMkFCcYH/2gAIAQEAAT8C8VLGwtLiL6rKj2N4WVHsbwsqPY3hZUexvCqo2BocBbVUVss33LobzwMBOGQXv6J9HBkzyNc7STAxVVJT04wl0mO2ht5U2gb0RlJOPDiA9FWdse5UfbPuUVdCyjFz8ZrS1v8AVnQGihhL/wA7v0+SdU0+RkGZ0gLh5iPpC66jMrxqAWYMX2t+lWdse5UsjA0tJtqs2Pe3lZse9vKzY97eVmx728qqkYWhoN9fH//EAB8QAAICAgIDAQAAAAAAAAAAAAABESEx8aGxIEFRcf/aAAgBAQABPyHyWralmmGmGmGmC1bUowBxLH4hSYdyMQoXkah4TboZ2t8CT+DPx+MX9nDdM5bpCjoVh+2RNNTbxtSyCumdQck/J9SzBw3TFq2tZphphphpgtW1q8//xAAbEAEBAAMBAQEAAAAAAAAAAAABEQAgITEQYf/aAAgBAQABPxDY2QmCgAOrzzz3dkMEERcYoOoUcBA5DihLGRomHvYHD00IrOG6sV4vQn3Ro/IK4uVSYkvoY1x3MRCOFnqctKXbT4BKfJDsgyqCIGrzzzxshdVABN//2Q==",name:"Visa",sub:"Debit & Credit",popular:false},
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAuAAEAAwEBAAAAAAAAAAAAAAAFAAMGBAIBAAMBAAAAAAAAAAAAAAAAAAACAwH/2gAMAwEAAhADEAAAAspdSxq8sYlZDcelCR6NCGtUWhKAd2SUBQ9uZ27GcgcY7S/fie//xAAC/9oADAMBAAIAAwAAACEI26vOzX2r/8QAAv/aAAwDAQACAAMAAAAQ7O/XPhTyV//EACcRAAICAgECBQUBAAAAAAAAAAECAwQREgAFIRMUIjFBFTJRYZHh/9oACAECAQE/AK0cckoWQtr86jJ55Tp/5s/z/OW4K0aKYjLnODuOdFqQSQySupLbFfcjtjnXbFXpFBrfkp7GHVfDjZtvVy1Yry0arokiNMkcxjfOUDLnBz89+VLYiRVNmzEA7MREIyH2AHq3Untj44Lw1A+qdR7Rlc6V8kk53+z3HLc/jyhtnbCKu742bA9zrgZP65//xAAlEQABAwMCBgMAAAAAAAAAAAABAgMRAAQSITEFMkFRkeEUIyT/2gAIAQMBAT8AuXHG2ipsJy6ZGBXzOIdrfz7q0fuXFqS6GoiRgauzJSk7b1Z2ouXg3k2jQmVARTVu63fOzgW0BSAodTPqlokn60KkDmy0jtBrDU/nZ5p3X43pCcQdAJJMDYea/8QAMBAAAAUBBQQJBQAAAAAAAAAAAAECAxEEEhQxU6EQFSFSBRMiM0FRVJHhIzI0gbH/2gAIAQEAAT8CDTDrxw2iRu6sytSG7qzK1IburMrUgZGRmR47Oj3HkNKsInteQvFVlaGLxVZWhi8VWVoYrDUdQs1FB8AlJqUREKB0qRBpNFuTkbyb9KXv8DeTfpS9/gM1tO5MswY6R/Md/X8FN3ydtL1Fg7diZ8RU1Kad1S0JIywDrinXFLViYpu+SFIZKIenj5A0M2k/W4eJxgLDNqOu4RjAr7JJglSVrHbeXuYXl7mF5e5gtxa/uPZ//8QAJRABAAIABgEDBQAAAAAAAAAAAQARITFBUbHwEGHR8SBxgZHB/9oACAEBAAE/IY8RXPQP3O7353e/EermGggaR08CVddtnQ2+hznWubEVWkz0mEKubKuvvtPiUfEoqQFoA+07vpnL488XPKvWJpVAGjK/5M0JtnL4mqYBxlG8EBZXiY/NLHz2qAOClUq8PAoiNJOsJ1hOsIgNteP/xAAgEAEAAgEEAwEBAAAAAAAAAAABABExECFB8GFx0YHh/9oACAEBAAE/EI2iNsT2Ghq44IrKTuoSlGR0usqy/FcdP3nT950/eWf0r1NvDKv76LgffdGqA5NQYMyClQ00Od/z188dZdjEUuvbOzYoeYf0xTBwB6Ig6857AU7zvzU4g1HsNtubn9InqVOs3Rm3s6P2RYmyMAK7/wAnf853/OIieGAPw0//2Q==",name:"Credit Card",sub:"All major cards",popular:false},
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAvAAACAwEBAAAAAAAAAAAAAAAABQEDBAYCAQEBAQEAAAAAAAAAAAAAAAADBAEC/9oADAMBAAIQAxAAAALlLam6Gv8ALWHNMassrS7Ut6Qz+t00TnOOEky2b1lhO/5y+jeAAqP/xAAC/9oADAMBAAIAAwAAACEK0p4fwHsD/8QAAv/aAAwDAQACAAMAAAAQpK9DliZu8//EACIRAAIBBAEEAwAAAAAAAAAAAAECAwAEEUEFBhASURMykf/aAAgBAgEBPwDi7FLydkcsFVMkin4Gy8SFnkDayQRU9vNA/hKhU6zuunYsRTy+2C/lC3Ocs1dQ3MEjQxIQzJksRrOqsb+W3kjBkf4g+WVd1y/Ix3skRjVgqKft7Pb/xAAmEQACAQQABQQDAAAAAAAAAAABAgMABAURBhIhMUEQEyNRMkKB/9oACAEDAQE/AMhdtawqyAFi2utR5HIHlY26lT9AioLmC4UtFIraOjo9j9Gs5L8kSb/FSx/tS8SgQ8kEBDa0Cx7VwpaXMa3M8qsqyaCg/trzWQsVuYJgiJ7rIVVm8VgcTLjoZhKyM7uOq7I0PT//xAAiEAACAgEDBAMAAAAAAAAAAAABAgADEQQSIRAgMVIUIlH/2gAIAQEAAT8CiU2OMqJ8a71jU2L5Xs04xUsLgTess0tijeB9eg5MAwMQ+YiFjxMYGJZgWPjxuM04zavTYnqJwJqNWiKQpy3Suw1tkTTXvbaAQMS1ttbt+Dtrses5U4j6m912s/HZ/8QAIxABAAIBAgYDAQAAAAAAAAAAAQARMSFxECBBUWGRgbHw8f/aAAgBAQABPyGagJfcn5pC7cO+eTd5fuIVrFCkY9sZaZDgEA6sAB0KitPmUb5PaAAYCoQMFG1zZ7fqZn8+AGlBAQrium/CiYtVrKqkK14nlx5V98lYv7iiwslByf/EACIQAQACAQQCAgMAAAAAAAAAAAEAESExYXGBIEEQUZHR8P/aAAgBAQABPxCJ6PS6M9pP7/vn2fAUDmvCve0fa4lYk1qKEhKRCDLeza/Rs+NUYA5ZpKAOCZuu1TtAZY6BCkwAbE0bw4lUp9Ys9LgKA1WiBAYDbA4B+igIWbEDs3qKqqx8iOhUp4SFNIQb/JmbqUnNY8coJDTDoxFFfU1cB4f/2Q==",name:"PayPal",sub:"Online payment",popular:false},
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAwAAACAwEBAAAAAAAAAAAAAAAABQEEBgIDAQADAQEAAAAAAAAAAAAAAAABAwQAAv/aAAwDAQACEAMQAAACyge43gPOmLQj5OD1ssrsIK6XVrwcqMm8z9c8Mk4hzWrUAZgGc//EAAL/2gAMAwEAAgADAAAAIRxSQ4wQ0wP/xAAC/9oADAMBAAIAAwAAABDjLY4aW15z/8QAJREAAgICAQIGAwAAAAAAAAAAAQIDBAAREgUiBhATFCFBUWFx/9oACAECAQE/AHdI0Z3YKoGyTiUJnRXDR6YAjuH3k9SWBQzFSCdfB3niSaX3EUPM8PTDcf3s503r6WLSRyPDWrogG30SdDLBqmujRTpKWKkFV126yelUncPLCrsBrZ/GJ06ij81roG/nl//EACERAAICAgIBBQAAAAAAAAAAAAECAxEABAUSIhATITFh/9oACAEDAQE/AFVnYKoJJ+gMfkIEdlKyWpIPicg24p2KoGsC/kVnDRp7LydfLuRf5WbvDtBrO6RzbE7OaCEgCzmsNkbDCSB4gqkEM1+V5FszxKVjkKi7oY27tMnRpmI9P//EAC8QAAEDAgMECAcAAAAAAAAAAAMAAQIEEQUSFRNBUVMQICEiMWGSsTA0Q1KCkeH/2gAIAQEAAT8C64KctRPKNv4oYbTs1in72+zstOoee/qZadQ89/UyONhFlBpXZt6pQbc8BXtfegAGCGSDLTwkzkckmvJ02Ehf6klo4ubJVsGhUki3l7LC/ng/l7dHYylO6NiIBElB4zu3BVBtsaZLWugGkAsSRtduK1qq+wf6dRxY/ezM0nfw8kWuqCNBnlbLwTu7+PwP/8QAJBABAAEDAgYDAQAAAAAAAAAAAQARIUExUWFxgZHB8BAgMPH/2gAIAQEAAT8h+981y45po8WgMHeei+J6L4h2mWGRvMnV7CsH0Zlyu7NqQLZvMb9CfySOw0MuSe5x/CjtKkr0itmrQU0rvM2EtwCkOtV6Gi5Se6eZQ5wNIyMAbVd4gqVdV/D/xAAeEAEAAgIDAQEBAAAAAAAAAAABABEhQRAxUWEgMP/aAAgBAQABPxD9nN2fBeudsGUEPzfOyQB1GMgDSIQM5S6GcO2eUz7nbBaKqgs6Iwgr7w4N2Y72ynLbdaHyNYUdGVpmsnIbRU1VDyIzGt2FzndJ7GCT98nVkO9mSrKsxGpWi1Xa/wAP/9k=",name:"Card Payment",sub:"Tap & pay",popular:false},
+    {src:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAuAAADAQEAAAAAAAAAAAAAAAAABQYEAgEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/2gAMAwEAAhADEAAAApQYuJvLFSASxSpCrRmsZ8zpgEqcoXSfbm0tY4pKxI4RrGcwlZf/xAAC/9oADAMBAAIAAwAAACEU4uoNMAFL/8QAAv/aAAwDAQACAAMAAAAQ4x2rD4PPe//EACsRAAAFAwEECwAAAAAAAAAAAAECAwQSAAUREwYUQcEQFjVRVGRzkaPh4v/aAAgBAgEBPwA74QUOQiIniOBEB41vy3hTe/1Td3qqCQycBx31e+1nnqdFgRI2dlFNQFJlwOOFP9lyu3aq4OxJMcxhLmFdTfP/ABfqrRYQtqx1d51JFxiMeY1//8QALhEAAAQFAAUNAAAAAAAAAAAAAQIDBAAFERITBhAWISIjMjVBVWRxc4KSlKPi/9oACAEDAQE/ADN2aKSJ3LwUxVLcUoJGPu9MVk/aR/jKQorLrikbvMp+suIxKe6JR0Y08vVP2yblrlUEUzIGPYA044ZaRGbNk0Ra32BSt9I2r7l9n5ibTUJiCHIY8ZhHnXVqHhH/xAAnEAAABAQFBAMAAAAAAAAAAAAAAQIRAwUSIAQTFSExMjRBchQiM//aAAgBAQABPwK7BwqiLbldI02MNNjDTYwXglI6jGLg5MVnd9xK+3V72VJLyQmX7JMuKRK+3V72HR8ejJPMfrGN2QReX4ErWnLWh96ntmC0rj/U+CY7/wD/xAAjEAABAwEJAQEAAAAAAAAAAAABABEhIDFBUWGRobHR8IHh/9oACAEBAAE/IajmCTQ6dr3Ha9x2vcdosAy+X6sFW61pMLe+BQSGIvqnJMhxY7lb3wKDAjJLDNTOGTiaVHi7ZECm3prwJr//xAAdEAACAgMBAQEAAAAAAAAAAAABEQAhIDFRYUGx/9oACAEBAAE/EMn5wldEw9p+0/abOsGKn8hx3rQp9HEe+M4QBgLHU1mniPeMdDMWb3qlCBXtKqAajEEJdSAxb19AQnwz/9k=",name:"Wallet",sub:"Digital wallet",popular:false}
+  ];
+  payments.forEach(function(p){
+    var border = p.popular ? "2px solid #86efac" : "1px solid #e2e8f0";
+    var bg = p.popular ? "#f0fdf4" : "#f8fafc";
+    h += '<div style="padding:18px;border-radius:12px;border:' + border + ';text-align:center;background:' + bg + ';position:relative">';
+    if(p.popular) h += '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:9px;background:#16a34a;color:#fff;padding:2px 10px;border-radius:20px;font-weight:800;white-space:nowrap">MOST POPULAR</div>';
+    h += '<img src="' + p.src + '" style="width:48px;height:48px;object-fit:contain;margin:0 auto 8px;display:block">';
+    h += '<div style="font-weight:700;color:#1e3a5f;font-size:13px">' + p.name + '</div>';
+    h += '<div style="font-size:10px;color:#94a3b8;margin-top:3px">' + p.sub + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div style="margin-top:20px;padding:14px 18px;background:#eff6ff;border-radius:10px;font-size:12px;color:#1d4ed8;display:flex;align-items:center;gap:10px;border:1px solid #bfdbfe">';
+  h += '<span style="font-size:18px">&#128274;</span><span><strong>100% Secure Payments.</strong> All transactions are encrypted. Card details are never stored on our servers.</span></div>';
+  h += '</div>';
+
+  /* Contact Info */
+  h += '<div style="background:#fff;border-radius:16px;padding:32px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,.08)">';
+  h += '<div style="font-family:Playfair Display,serif;font-size:20px;font-weight:700;color:#1e3a5f;margin-bottom:20px">Contact Information</div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
+  h += '<div style="display:flex;gap:12px;align-items:flex-start"><div style="width:40px;height:40px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">&#128205;</div><div><div style="font-weight:700;color:#1e3a5f;font-size:13px">Location</div><div style="font-size:12px;color:#475569;margin-top:2px">Nairobi, Kenya</div></div></div>';
+  h += '<div style="display:flex;gap:12px;align-items:flex-start"><div style="width:40px;height:40px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">&#128231;</div><div><div style="font-weight:700;color:#1e3a5f;font-size:13px">Email</div><div style="font-size:12px;color:#475569;margin-top:2px">info@eventconnect.co.ke</div></div></div>';
+  h += '<a href="https://wa.me/254713620797" target="_blank" style="display:flex;gap:12px;align-items:flex-start;text-decoration:none">';
+  h += '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIADAAMAMBIgACEQEDEQH/xAAvAAEAAwADAQAAAAAAAAAAAAAFAAMGAQIEBwEBAQEAAAAAAAAAAAAAAAAAAwIB/9oADAMBAAIQAxAAAALKXTdZIcR4MMjT9AwqO8sQiYoFpWQZp6Zlp4tZj7rVvuXIJ3CylG//xAAC/9oADAMBAAIAAwAAACEU0kyegfyH/8QAAv/aAAwDAQACAAMAAAAQ6J2PCa0+W//EACIRAAIDAAECBwAAAAAAAAAAAAECAAMRBQQTFSExQXGRof/aAAgBAgEBPwCyxK0LucAniiBs7TZK7EsQOh0GckWVaG9g2mW0P1Vvdqwhh9fM4wMFuB9A37L6EuQKxIG75QcYgbRcwErrStAiDAJ//8QAIREAAgEEAgMBAQAAAAAAAAAAAgMBAAQFERIxIVGRYYH/2gAIAQMBAT8Ae9aFkxhaGKnPqg9Sg+Pvcb+Uh63rFiy2M1nSMBtjiNiLNzH7HVXNo3IPl9vxITiN+dSMxHU1gRYIXAl1DIj+x3V3ahdLhZyUDy34ocCsT2NwyB9R39pCFoWK1joYr//EAC0QAAIBAQYDBwUBAAAAAAAAAAIDAQAEBQYSIjERQVIQITJRYaGxExQjJHFi/9oACAEBAAE/AqShzzyKCSmlYbtJRraI+9Nw3aRjQ0S9qchyDyNCRnsQk3uBQblNACbuTC1xr5zTGOKdclQOYHhOaMU3ikltjXymnpNDjUe4zWG1QVpafSPzUHBWuCLbPV5Zfx+fYk8jQL1rEioG0qPqH4rDbYG0tDqH4pwZGmPrS2reuFOnv5FQXcPAsxfzhUK/Y+nE8dW9YkbBWlQdI/NXIqWXgv8AzxmrShznzMD3edGloeIJpcWktIZ+FGabuTLGTr5RT3G9xtPcpq7rw+xlhQrMRbd+1Nv68GbHAfyKViS0jGtQl7U3ElpKNChH3pz3PPO05Kez/8QAJRABAAEDAwMEAwAAAAAAAAAAAQARIUExYXEQweGBkaHRUbHw/9oACAEBAAE/IYa2J7yoePJqnb08463Jzx0NDSH3A/qPIyvKpw2+IlUHrBqgK9whqaTneNXGE6yL4Yn4Gft0QDAhTzjLlxpKIYXtKcAyuTV1xb2CjgQ451lrMV/Usy4ArRCgPS0E1DAoQv6zwEcDWP1KbBAVlkYtX9aynN7GaB5tlxuD26f/xAAeEAEAAgIDAQEBAAAAAAAAAAABABEhQTFRYRBxgf/aAAgBAQABPxCOQ2jgO04CCPMvD5yb8TobRwO0YT5fIH1BteBDH/W5Xc8BYssNPUB/J2R/Ripfh5HU64C30NDxIK4sup6Q88AahXFsc9fKY5vejhIbYMOTMGTFjrerIzh4V2EJU0qO0ZcPIscKZYj4sue1D8WE1+1JA1Ffs7K/EnWGP9B1FH7D5XU7NC+oNDwIKYHKRBVAPEYdybkPPerCMdt4DoGA+f/Z" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0">';
+  h += '<div><div style="font-weight:700;color:#1e3a5f;font-size:13px">WhatsApp</div><div style="font-size:12px;color:#16a34a;margin-top:2px">+254 700 000 000</div></div></a>';
+  h += '<div style="display:flex;gap:12px;align-items:flex-start"><div style="width:40px;height:40px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">&#128336;</div><div><div style="font-weight:700;color:#1e3a5f;font-size:13px">Working Hours</div><div style="font-size:12px;color:#475569;margin-top:2px">Mon-Sat, 8am-8pm EAT</div></div></div>';
+  h += '</div></div>';
+  h += '</div>';
+  document.getElementById("contactContent").innerHTML = h;
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════
+function addNotif(msg){
+  notifications.unshift({msg,time:new Date().toISOString()});
+  const b=document.getElementById('notifBadge');
+  b.style.display='';
+  b.textContent=notifications.length;
+}
+
+function clearNotifs(){
+  notifications=[];
+  document.getElementById('notifBadge').style.display='none';
+  document.getElementById('notifList').innerHTML='<div style="text-align:center;color:var(--w400);padding:20px">No notifications.</div>';
+}
+
+document.getElementById('notifModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('notifModal')) closeModal('notifModal');
+});
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  const list=document.getElementById('notifList');
+  if(id==='notifModal'&&list){
+    list.innerHTML=notifications.length
+      ?notifications.map(n=>`<div style="padding:12px;background:var(--w50);border-radius:8px;font-size:13px"><div>${n.msg}</div><div style="font-size:11px;color:var(--w400);margin-top:4px">${formatDate(n.time)}</div></div>`).join('')
+      :'<div style="text-align:center;color:var(--w400);padding:20px">No notifications.</div>';
+  }
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const d=document.createElement('div');
+  d.className='toast-item '+type;
+  d.textContent=msg;
+  t.appendChild(d);
+  setTimeout(()=>d.remove(),4000);
+}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+function formatDate(str){
+  if(!str) return '—';
+  try{return new Date(str).toLocaleDateString('en-KE',{year:'numeric',month:'short',day:'numeric'});}
+  catch{return str;}
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+
+// Init: check for existing session
+(async ()=>{
+  if(sbReady){
+    const {data}=await sb.auth.getSession();
+    if(data?.session?.user){
+      await afterLogin(data.session.user);
+    }
+    sb.auth.onAuthStateChange((_,session)=>{
+      if(!session&&currentUser){doLogout();}
+    });
+  }
+})();
+</script>
+</body>
+</html>
